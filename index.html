@@ -1,0 +1,3305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LINE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    /* Hide scrollbars cleanly for authentic mobile look */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Ensure native inputs remain always selectable & typeable */
+    input, textarea, select {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    /* Prevent browser long-press context menu on hold-to-send buttons */
+    .hold-target {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Cony Soft Pink wallpaper pattern using inline SVG data URI */
+    .cony-chat-wallpaper {
+      background-color: #F9E5EB;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23E5B2C1' stroke-width='1.5' opacity='0.62'%3E%3Cpath d='M36 32c-4-9-12-11-14-5-2 5 3 12 9 14-5 3-8 8-8 14 0 9 7 15 16 15s16-6 16-15c0-6-3-11-8-14 6-2 11-9 9-14-2-6-10-4-14 5z'/%3E%3Ccircle cx='31' cy='53' r='1.3' fill='%23E5B2C1'/%3E%3Ccircle cx='41' cy='53' r='1.3' fill='%23E5B2C1'/%3E%3Cpath d='M168 44c0-5 4-9 9-9 4 0 7 2 8 6 1-4 4-6 8-6 5 0 9 4 9 9 0 8-17 18-17 18s-17-10-17-18z'/%3E%3Cpath d='M112 108c-4-9-12-11-14-5-2 5 3 12 9 14-5 3-8 8-8 14 0 9 7 15 16 15s16-6 16-15c0-6-3-11-8-14 6-2 11-9 9-14-2-6-10-4-14 5z'/%3E%3Ccircle cx='44' cy='168' r='11'/%3E%3Cpath d='M38 166h12M44 160v12'/%3E%3Cpath d='M174 158c-4-9-12-11-14-5-2 5 3 12 9 14-5 3-8 8-8 14 0 9 7 15 16 15s16-6 16-15c0-6-3-11-8-14 6-2 11-9 9-14-2-6-10-4-14 5z'/%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+
+    .dark-chat-wallpaper {
+      background-color: #111113;
+    }
+
+    .classic-chat-wallpaper {
+      background-color: #8CABD9;
+    }
+
+    /* Authentic speech bubble tails */
+    .bubble-left {
+      position: relative;
+      border-top-left-radius: 6px !important;
+    }
+    .bubble-left::before {
+      content: "";
+      position: absolute;
+      left: -6px;
+      top: 7px;
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-right: 7px solid var(--tail-color, #FADCE4);
+    }
+
+    .bubble-right {
+      position: relative;
+      border-top-right-radius: 6px !important;
+    }
+    .bubble-right::after {
+      content: "";
+      position: absolute;
+      right: -6px;
+      top: 7px;
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 7px solid var(--tail-color, #FFFFFF);
+    }
+
+    /* Cony pink subtle heart accent on bottom-right of incoming bubble */
+    .cony-heart-accent::after {
+      content: "♥";
+      position: absolute;
+      right: -3px;
+      bottom: -4px;
+      font-size: 9px;
+      line-height: 1;
+      color: #E89EB4;
+      pointer-events: none;
+    }
+
+    /* iOS key press feedback */
+    .ios-key {
+      transition: transform 0.05s ease, background-color 0.08s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .ios-key:active {
+      transform: scale(0.93);
+    }
+
+    /* Hold progress ring around Send button */
+    @keyframes holdFill {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.65); }
+      100% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(236, 72, 153, 0); }
+    }
+    .holding-active {
+      animation: holdFill 0.42s ease-out forwards;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.28); opacity: 0; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+    .call-pulse {
+      animation: pulseRing 1.8s infinite;
+    }
+
+    @keyframes vnWave {
+      0%, 100% { transform: scaleY(0.55); }
+      50% { transform: scaleY(1.25); }
+    }
+    .vn-playing-bar {
+      animation: vnWave 0.65s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-neutral-950 flex items-center justify-center min-h-screen">
+  <!-- Mobile App Shell (full screen on mobile, centered iPhone viewport on desktop) -->
+  <div id="app-shell" class="relative w-full max-w-[430px] h-[100dvh] sm:h-[880px] sm:max-h-[96dvh] sm:rounded-[42px] overflow-hidden shadow-2xl flex flex-col select-none bg-[#FDF4F6] text-[#1C1917]">
+
+    <!-- iOS Top Status Bar (Tap to edit time, signal/airplane, battery) -->
+    <header id="status-bar" class="h-11 px-6 pt-1 flex items-center justify-between text-[15px] font-semibold tracking-tight z-30 shrink-0 cursor-pointer" title="Tap to edit clock & battery">
+      <div id="sb-time" class="tabular-nums">03.27</div>
+      <div class="flex items-center space-x-1.5">
+        <span id="sb-signal-wrap" class="flex items-center">
+          <svg id="sb-airplane" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+          </svg>
+          <svg id="sb-signal" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="2" y="14" width="3" height="6" rx="1"/>
+            <rect x="7" y="11" width="3" height="9" rx="1"/>
+            <rect x="12" y="7" width="3" height="13" rx="1"/>
+            <rect x="17" y="3" width="3" height="17" rx="1"/>
+          </svg>
+        </span>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <line x1="12" y1="20" x2="12.01" y2="20"/>
+        </svg>
+        <div class="flex items-center">
+          <div id="sb-battery-pill" class="px-1.5 py-[1px] rounded-[6px] bg-[#FACC15] text-[#1C1917] text-[12px] font-bold leading-tight tabular-nums">
+            <span id="sb-battery">59</span>
+          </div>
+          <div class="w-[2px] h-2 rounded-r bg-current opacity-60 ml-[1px]"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: MAIN CHATS LIST (Matches Photo 1 aesthetic)                -->
+    <!-- ===================================================================== -->
+    <section id="screen-chats-list" class="flex-1 flex flex-col min-h-0 relative">
+      <!-- Top Header: Chats ▾ + Floating Capsule Actions -->
+      <div class="px-5 pt-2 pb-3 flex items-center justify-between shrink-0">
+        <button id="btn-chats-theme-dropdown" type="button" class="flex items-center space-x-1.5 text-[30px] font-bold tracking-tight focus:outline-none active:opacity-75">
+          <span id="tab-page-title">Chats</span>
+          <svg class="w-4 h-4 mt-1 opacity-85" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 10l5 5 5-5H7z"/>
+          </svg>
+        </button>
+
+        <!-- Top right capsule toolbar -->
+        <div id="top-action-capsule" class="flex items-center space-x-3.5 px-4 py-2.5 rounded-full shadow-sm border bg-white/85 border-black/5">
+          <button id="btn-select-mode" type="button" title="Starred Messages" class="active:scale-90 transition-transform">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="15" y2="6"/>
+              <line x1="3" y1="12" x2="15" y2="12"/>
+              <line x1="3" y1="18" x2="12" y2="18"/>
+              <polyline points="16 17 18 19 22 15"/>
+            </svg>
+          </button>
+          <button id="btn-album-shortcut" type="button" title="Create Group Chat" class="active:scale-90 transition-transform">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+              <circle cx="9" cy="11" r="1.5"/>
+              <path d="m22 15-4-4-5 5"/>
+            </svg>
+          </button>
+          <button id="btn-calendar-shortcut" type="button" title="Edit Status Bar & Clock" class="active:scale-90 transition-transform">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="3"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+              <text x="12" y="18" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" stroke="none">31</text>
+            </svg>
+          </button>
+          <button id="btn-new-chat" type="button" title="New Chat or Group" class="active:scale-90 transition-transform">
+            <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+              <line x1="19" y1="3" x2="19" y2="9"/>
+              <line x1="16" y1="6" x2="22" y2="6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Threads Scrollable List -->
+      <div id="chats-list-container" class="flex-1 overflow-y-auto no-scrollbar px-4 pb-28 space-y-1">
+        <!-- Rendered dynamically via JS -->
+      </div>
+
+      <!-- Secondary Tab Views (Home / News / Calls) -->
+      <div id="secondary-tab-container" class="hidden flex-1 overflow-y-auto no-scrollbar px-5 pb-28 space-y-4">
+        <!-- Rendered dynamically via JS -->
+      </div>
+
+      <!-- Floating Bottom Navigation Pill (Matches Photo 1) -->
+      <nav id="bottom-nav-wrap" class="absolute bottom-5 left-0 right-0 px-5 flex justify-center z-20 pointer-events-none">
+        <div id="bottom-nav-pill" class="pointer-events-auto w-full max-w-[370px] h-[66px] rounded-full px-2 py-1.5 flex items-center justify-between shadow-lg border bg-white/90 border-black/5 backdrop-blur-md">
+          <!-- Home -->
+          <button data-tab="home" type="button" class="nav-tab-btn flex-1 h-full rounded-full flex flex-col items-center justify-center space-y-0.5 transition-all">
+            <svg class="w-6 h-6 text-[#F43F5E]" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <span class="text-[11px] font-medium">Home</span>
+          </button>
+
+          <!-- Chats -->
+          <button data-tab="chats" type="button" class="nav-tab-btn active-nav-pill flex-1 h-full rounded-full flex flex-col items-center justify-center space-y-0.5 transition-all bg-[#EADCE1]">
+            <svg class="w-6 h-6" viewBox="0 0 32 32">
+              <ellipse cx="13" cy="8" rx="2.6" ry="6.5" transform="rotate(-12 13 8)" fill="#FFF" stroke="#1C1917" stroke-width="1.6"/>
+              <ellipse cx="19" cy="8" rx="2.6" ry="6.5" transform="rotate(12 19 8)" fill="#FFF" stroke="#1C1917" stroke-width="1.6"/>
+              <circle cx="16" cy="17" r="7.5" fill="#FFF" stroke="#1C1917" stroke-width="1.6"/>
+              <circle cx="13.5" cy="16.5" r="1.1" fill="#1C1917"/>
+              <circle cx="18.5" cy="16.5" r="1.1" fill="#1C1917"/>
+              <ellipse cx="11.5" cy="18.5" rx="1.6" ry="1" fill="#F9A8D4"/>
+              <ellipse cx="20.5" cy="18.5" rx="1.6" ry="1" fill="#F9A8D4"/>
+              <path d="M14.8 18.8q1.2 1.6 2.4 0" fill="none" stroke="#1C1917" stroke-width="1.3" stroke-linecap="round"/>
+              <path d="M18 22h8l-1 6h-6z" fill="#F59E0B" stroke="#1C1917" stroke-width="1.4"/>
+              <circle cx="22" cy="20.5" r="3.2" fill="#F472B6" stroke="#1C1917" stroke-width="1.4"/>
+            </svg>
+            <span class="text-[11px] font-semibold">Chats</span>
+          </button>
+
+          <!-- News -->
+          <button data-tab="news" type="button" class="nav-tab-btn flex-1 h-full rounded-full flex flex-col items-center justify-center space-y-0.5 transition-all">
+            <svg class="w-6 h-6" viewBox="0 0 28 24">
+              <path d="M5 8h18c1.5 0 2.5 1.8 2.5 4s-1 4-2.5 4H5c-1.5 0-2.5-1.8-2.5-4S3.5 8 5 8z" fill="#FDA4AF" stroke="#1C1917" stroke-width="1.6"/>
+              <circle cx="9" cy="12" r="1.3" fill="#FFF"/>
+              <circle cx="14" cy="12" r="1.3" fill="#FFF"/>
+              <circle cx="19" cy="12" r="1.3" fill="#FFF"/>
+            </svg>
+            <span class="text-[11px] font-medium">News</span>
+          </button>
+
+          <!-- Calls -->
+          <button data-tab="calls" type="button" class="nav-tab-btn flex-1 h-full rounded-full flex flex-col items-center justify-center space-y-0.5 transition-all">
+            <svg class="w-6 h-6" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8.5" fill="#FBCFE8" stroke="#1C1917" stroke-width="1.6"/>
+              <circle cx="9.5" cy="9.5" r="1.2" fill="#9D174D"/>
+              <circle cx="14.5" cy="9" r="1.3" fill="#9D174D"/>
+              <circle cx="10.5" cy="14" r="1.3" fill="#9D174D"/>
+              <circle cx="15" cy="13.5" r="1.1" fill="#9D174D"/>
+              <circle cx="12.5" cy="11.5" r="1" fill="#9D174D"/>
+            </svg>
+            <span class="text-[11px] font-medium">Calls</span>
+          </button>
+        </div>
+      </nav>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: CHAT ROOM (Matches Photo 2 Dark & Photo 3 Cony Pink)       -->
+    <!-- ===================================================================== -->
+    <section id="screen-chat-room" class="hidden flex-1 flex flex-col min-h-0 relative">
+      <!-- Chat Room Top Header -->
+      <div id="room-header" class="h-12 px-3 flex items-center justify-between shrink-0 z-20">
+        <div class="flex items-center space-x-2 min-w-0">
+          <button id="btn-back-to-chats" type="button" class="w-9 h-9 rounded-full flex items-center justify-center active:scale-90">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <button id="btn-edit-partner-header" type="button" class="flex items-center space-x-2 text-left truncate active:opacity-75" title="Tap to edit name, PFP, or group members">
+            <img id="room-header-pfp" src="" alt="pfp" class="w-7 h-7 rounded-full object-cover shrink-0 hidden" />
+            <span id="room-header-name" class="text-[20px] font-bold tracking-tight truncate">naireu</span>
+            <span id="room-header-count" class="text-xs opacity-65 font-medium hidden"></span>
+          </button>
+        </div>
+
+        <div class="flex items-center space-x-3.5 pr-1">
+          <button id="btn-room-search" type="button" title="Search & Starred Messages" class="active:scale-90">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </button>
+          <button id="btn-room-call" type="button" title="Fake Voice Call" class="active:scale-90">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </button>
+          <button id="btn-room-date" type="button" title="Insert Date Divider" class="active:scale-90">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="3"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+              <text x="12" y="18" text-anchor="middle" font-size="8" font-weight="700" fill="currentColor" stroke="none">31</text>
+            </svg>
+          </button>
+          <button id="btn-room-menu" type="button" title="Theme, Starred & Backup" class="active:scale-90">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6"/>
+              <line x1="4" y1="12" x2="20" y2="12"/>
+              <line x1="4" y1="18" x2="20" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Unsent Toast Notification Banner (Matches Photo 4 "You unsent a message.") -->
+      <div id="unsent-banner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-30 px-4 py-1.5 rounded-full text-[13px] font-medium shadow-md pointer-events-none transition-opacity duration-300">
+        You unsent a message.
+      </div>
+
+      <!-- Floating Group Member Quick-Picker (shown only when holding Send in a Group Chat) -->
+      <div id="group-sender-popover" class="hidden absolute bottom-16 right-3 z-40 w-64 rounded-2xl p-2.5 shadow-2xl border backdrop-blur-md">
+        <div class="flex items-center justify-between px-1 pb-1.5 border-b border-current/10 mb-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wide opacity-75">Send incoming as:</span>
+          <button id="btn-close-group-popover" type="button" class="text-xs opacity-60 px-1">✕</button>
+        </div>
+        <div id="group-popover-list" class="space-y-1 max-h-48 overflow-y-auto no-scrollbar"></div>
+      </div>
+
+      <!-- Starred Filter Banner -->
+      <div id="starred-filter-bar" class="hidden mx-3 mt-1 px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-between text-xs font-semibold z-20">
+        <span>★ Showing Starred Messages</span>
+        <button id="btn-clear-starred-filter" type="button" class="underline font-bold">Show All</button>
+      </div>
+
+      <!-- Scrollable Messages Area -->
+      <div id="messages-container" class="flex-1 overflow-y-auto px-3.5 py-3 space-y-2.5 scroll-smooth">
+        <!-- Messages rendered dynamically -->
+      </div>
+
+      <!-- Reply Preview Bar above Input -->
+      <div id="reply-preview-bar" class="hidden px-3 py-2 border-t flex items-center justify-between text-xs shrink-0 z-20">
+        <div class="min-w-0 pr-2 border-l-2 border-pink-500 pl-2">
+          <div id="reply-preview-sender" class="font-semibold text-pink-500 truncate">Replying to naireu</div>
+          <div id="reply-preview-text" class="opacity-75 truncate">message snippet</div>
+        </div>
+        <button id="btn-cancel-reply" type="button" class="p-1 rounded-full opacity-70 hover:opacity-100">✕</button>
+      </div>
+
+      <!-- Attachment Drawer (+ menu: Photo, Location, Unsent, Date) -->
+      <div id="attachment-drawer" class="hidden px-4 py-3 border-t grid grid-cols-4 gap-3 text-center shrink-0 z-20">
+        <button id="att-photo" type="button" class="flex flex-col items-center space-y-1 active:scale-95">
+          <div class="w-11 h-11 rounded-2xl bg-pink-500/15 text-pink-500 flex items-center justify-center text-lg">🖼️</div>
+          <span class="text-[11px] font-medium">Photo</span>
+        </button>
+        <button id="att-location" type="button" oncontextmenu="return false" class="hold-target flex flex-col items-center space-y-1 active:scale-95">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-lg">📍</div>
+          <span class="text-[11px] font-medium">Location</span>
+        </button>
+        <button id="att-unsent" type="button" oncontextmenu="return false" class="hold-target flex flex-col items-center space-y-1 active:scale-95">
+          <div class="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center text-lg">↩️</div>
+          <span class="text-[11px] font-medium">Unsent</span>
+        </button>
+        <button id="att-date" type="button" class="flex flex-col items-center space-y-1 active:scale-95">
+          <div class="w-11 h-11 rounded-2xl bg-sky-500/15 text-sky-500 flex items-center justify-center text-lg">📅</div>
+          <span class="text-[11px] font-medium">Date</span>
+        </button>
+      </div>
+
+      <!-- Sticker Picker Drawer (Built-in + Custom Stickers) -->
+      <div id="sticker-drawer" class="hidden px-3 py-2.5 border-t shrink-0 z-20">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <span class="text-[11px] font-semibold opacity-75">Stickers (Tap = Me, Hold = Partner)</span>
+          <button id="btn-add-custom-sticker" type="button" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-pink-500 text-white active:scale-95">+ Custom</button>
+        </div>
+        <div id="sticker-grid" class="grid grid-cols-4 gap-2 max-h-44 overflow-y-auto no-scrollbar pb-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Bottom Chat Input Bar (Pure APK look, zero overlay blocking native input) -->
+      <div id="chat-input-bar" class="px-2.5 py-2 flex items-center space-x-2 shrink-0 z-20">
+        <!-- Toggle/collapse custom keyboard button (matches Photo 6 ">") -->
+        <button id="btn-toggle-keyboard" type="button" title="Toggle iOS Keyboard" class="w-7 h-9 flex items-center justify-center active:scale-90 shrink-0 opacity-85">
+          <svg id="kb-chevron-icon" class="w-5 h-5 transition-transform duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+
+        <!-- Plus button -->
+        <button id="btn-plus-attach" type="button" title="More options" class="w-8 h-9 flex items-center justify-center active:scale-90 shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+
+        <!-- Camera icon -->
+        <button id="btn-cam-photo" type="button" title="Send Photo" class="w-8 h-9 flex items-center justify-center active:scale-90 shrink-0">
+          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+        </button>
+
+        <!-- Gallery/Sticker icon -->
+        <button id="btn-gallery-sticker" type="button" title="Stickers & Photos" class="w-8 h-9 flex items-center justify-center active:scale-90 shrink-0">
+          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+        </button>
+
+        <!-- Text Input Pill ("Aa" / "Enter a message") -->
+        <div id="input-pill-box" class="flex-1 min-w-0 h-10 rounded-full px-3.5 flex items-center border">
+          <input
+            id="chat-text-input"
+            type="text"
+            autocomplete="off"
+            autocorrect="on"
+            autocapitalize="sentences"
+            spellcheck="true"
+            placeholder="Aa"
+            class="w-full min-w-0 bg-transparent text-[15px] focus:outline-none"
+          />
+          <button id="btn-sticker-face" type="button" title="Open Stickers" class="ml-1.5 w-6 h-6 flex items-center justify-center shrink-0 active:scale-90">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9.5"/>
+              <circle cx="9" cy="10.5" r="1.1" fill="currentColor" stroke="none"/>
+              <circle cx="15" cy="10.5" r="1.1" fill="currentColor" stroke="none"/>
+              <path d="M8.5 14.5c1 1.6 6 1.6 7 0" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Pure LINE Paper-Plane Send Button (Tap = Me, Press & Hold ~420ms = Partner/Group Member) -->
+        <button
+          id="btn-send-message"
+          type="button"
+          oncontextmenu="return false"
+          title="Tap: Send as Me | Press & Hold: Send as Partner"
+          class="hold-target hidden w-9 h-9 rounded-full bg-pink-500 text-white flex items-center justify-center shrink-0 shadow-sm"
+        >
+          <svg class="w-4 h-4 translate-x-[1px]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
+
+        <!-- Mic Button for Custom Voice Note (Tap = Me, Hold = Partner) -->
+        <button id="btn-mic-vn" type="button" oncontextmenu="return false" title="Voice Note (Tap = Me, Hold = Partner)" class="hold-target w-8 h-9 flex items-center justify-center active:scale-90 shrink-0">
+          <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Optional Rising iOS QWERTY Keyboard (Theme-aware, toggled via chevron or button) -->
+      <div id="ios-keyboard" class="hidden shrink-0 z-20 select-none pb-2 pt-1.5 px-1.5 transition-colors" style="background-color:#F2C6D4;">
+        <div id="kb-pred-row" class="grid grid-cols-3 text-center text-[15px] py-1.5 mb-1 border-b border-black/10">
+          <button type="button" class="pred-word py-0.5 active:opacity-60">i</button>
+          <button type="button" class="pred-word py-0.5 border-x border-black/10 active:opacity-60">the</button>
+          <button type="button" class="pred-word py-0.5 active:opacity-60">i'm</button>
+        </div>
+
+        <div id="kb-row-1" class="grid grid-cols-10 gap-1.5 mb-2"></div>
+        <div id="kb-row-2" class="flex justify-center space-x-1.5 mb-2 px-3"></div>
+
+        <div class="flex items-center space-x-1.5 mb-2">
+          <button id="kb-shift" type="button" class="ios-key kb-fn-key w-10 h-10 rounded-[7px] flex items-center justify-center shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="18 15 12 9 6 15"/>
+            </svg>
+          </button>
+          <div id="kb-row-3" class="flex-1 grid grid-cols-7 gap-1.5"></div>
+          <button id="kb-backspace" type="button" class="ios-key kb-fn-key w-10 h-10 rounded-[7px] flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+              <line x1="18" y1="9" x2="12" y2="15"/>
+              <line x1="12" y1="9" x2="18" y2="15"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex items-center space-x-1.5 mb-1.5">
+          <button id="kb-123" type="button" class="ios-key kb-fn-key w-11 h-10 rounded-[7px] text-[14px] font-medium flex items-center justify-center shadow-sm">123</button>
+          <button id="kb-emoji" type="button" class="ios-key kb-fn-key w-10 h-10 rounded-[7px] flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="9.5"/>
+              <circle cx="9" cy="10" r="1.1" fill="currentColor" stroke="none"/>
+              <circle cx="15" cy="10" r="1.1" fill="currentColor" stroke="none"/>
+              <path d="M8.5 14.5c1 1.7 6 1.7 7 0" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button id="kb-space" type="button" class="ios-key kb-char-key flex-1 h-10 rounded-[7px] text-[13px] font-medium flex items-end justify-end pr-2.5 pb-1 shadow-sm">
+            <span class="text-[11px] opacity-60">EN</span>
+          </button>
+          <button id="kb-return" type="button" oncontextmenu="return false" title="Tap: Send as Me | Hold: Send as Partner" class="hold-target ios-key kb-char-key w-20 h-10 rounded-[7px] flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 10 4 15 9 20"/>
+              <path d="M20 4v7a4 4 0 0 1-4 4H4"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between px-4 pt-1">
+          <button id="kb-globe" type="button" class="p-1 active:opacity-60" title="Hide Custom Keyboard">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+          </button>
+          <button id="kb-mic" type="button" class="p-1 active:opacity-60" title="Send Voice Note">
+            <svg class="w-5 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: FAKE CALL SCREEN (Incoming / Active / Missed)              -->
+    <!-- ===================================================================== -->
+    <section id="screen-call" class="hidden flex-1 flex flex-col justify-between py-10 px-6 bg-gradient-to-b from-[#231921] via-[#171216] to-[#0E0B0D] text-white z-30">
+      <div class="flex flex-col items-center text-center mt-4 space-y-3">
+        <div class="text-xs uppercase tracking-widest text-pink-300/80 font-semibold" id="call-mode-label">LINE Voice Call</div>
+        <div class="relative flex items-center justify-center">
+          <div id="call-ring-anim" class="absolute w-28 h-28 rounded-full bg-pink-400/25 call-pulse"></div>
+          <img id="call-avatar" src="" alt="Caller" class="w-24 h-24 rounded-full object-cover border-2 border-pink-300/60 relative z-10" />
+        </div>
+        <h2 id="call-partner-name" class="text-2xl font-bold tracking-tight pt-1">naireu</h2>
+        <button id="call-timer-btn" type="button" title="Tap to set custom call duration (minutes/seconds)" class="px-3.5 py-1 rounded-full bg-white/10 text-sm font-medium tabular-nums active:scale-95">
+          <span id="call-status-text">Incoming call...</span>
+        </button>
+        <p class="text-[11px] text-white/50">Tap timer to set custom duration • Switch mode below</p>
+      </div>
+
+      <!-- Call Mode Switcher for AU creators -->
+      <div class="flex items-center justify-center space-x-2">
+        <button id="call-btn-incoming" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 hover:bg-white/20">Incoming</button>
+        <button id="call-btn-answer" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/25 text-emerald-300 hover:bg-emerald-500/35">Active Call</button>
+        <button id="call-btn-missed" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-rose-500/25 text-rose-300 hover:bg-rose-500/35">Send Missed</button>
+      </div>
+
+      <!-- Bottom Call Controls -->
+      <div class="flex items-center justify-around pb-4">
+        <button id="call-decline-btn" type="button" class="flex flex-col items-center space-y-2 active:scale-90">
+          <div class="w-16 h-16 rounded-full bg-rose-500 flex items-center justify-center shadow-lg">
+            <svg class="w-7 h-7 rotate-[135deg]" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </div>
+          <span class="text-xs text-white/80">End / Decline</span>
+        </button>
+
+        <button id="call-accept-btn" type="button" class="flex flex-col items-center space-y-2 active:scale-90">
+          <div class="w-16 h-16 rounded-full bg-emerald-500 flex items-center justify-center shadow-lg">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </div>
+          <span class="text-xs text-white/80">Answer</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- REUSABLE MODAL SHEET FOR TAP-TO-EDIT & AU CONTROLS                  -->
+    <!-- ===================================================================== -->
+    <div id="modal-backdrop" class="hidden fixed inset-0 bg-black/55 backdrop-blur-[2px] z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="modal-card" class="w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[85dvh] overflow-y-auto space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="modal-title" class="text-base font-bold">Edit</h3>
+          <button id="modal-close-btn" type="button" class="w-8 h-8 rounded-full bg-black/10 flex items-center justify-center text-sm font-bold active:scale-90">✕</button>
+        </div>
+        <div id="modal-body" class="space-y-3 text-sm"></div>
+      </div>
+    </div>
+
+    <!-- Hidden File Inputs -->
+    <input id="pfp-file-input" type="file" accept="image/*" class="hidden" />
+    <input id="chat-photo-input" type="file" accept="image/*" class="hidden" />
+    <input id="sticker-file-input" type="file" accept="image/*" class="hidden" />
+  </div>
+
+  <script>
+    // =======================================================================
+    // 1. PERMANENT INDEXEDDB + LOCALSTORAGE + JSON BACKUP STORAGE ENGINE
+    // =======================================================================
+    const STORAGE_KEY = 'line_au_fake_maker_v4';
+    const IDB_NAME = 'LineAuFakeMakerPermanentDB';
+    const IDB_STORE = 'appStateStore';
+    const IDB_RECORD_KEY = 'primary_au_workspace';
+
+    function makeSvgDataUri(svgStr) {
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svgStr.trim());
+    }
+
+    // Compress uploaded images cleanly via Canvas while keeping sharp quality
+    function compressImageDataUrl(dataUrl, maxDim = 480, quality = 0.82) {
+      return new Promise((resolve) => {
+        if (!dataUrl || typeof dataUrl !== 'string') return resolve(CONY_PFP);
+        if (dataUrl.startsWith('data:image/svg+xml')) return resolve(dataUrl);
+        try {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const w = img.width || maxDim;
+              const h = img.height || maxDim;
+              const scale = Math.min(1, maxDim / Math.max(w, h));
+              const targetW = Math.max(1, Math.round(w * scale));
+              const targetH = Math.max(1, Math.round(h * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = targetW;
+              canvas.height = targetH;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) return resolve(dataUrl);
+              ctx.drawImage(img, 0, 0, targetW, targetH);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            } catch (err) {
+              resolve(dataUrl);
+            }
+          };
+          img.onerror = () => resolve(dataUrl);
+          img.src = dataUrl;
+        } catch (err) {
+          resolve(dataUrl);
+        }
+      });
+    }
+
+    // Inline SVG Avatars & Stickers (Zero external URLs)
+    const CONY_PFP = makeSvgDataUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="60" fill="#F4C2D0"/>
+        <ellipse cx="47" cy="28" rx="7" ry="20" transform="rotate(-10 47 28)" fill="#FFFFFF" stroke="#1C1917" stroke-width="3"/>
+        <ellipse cx="73" cy="28" rx="7" ry="20" transform="rotate(10 73 28)" fill="#FFFFFF" stroke="#1C1917" stroke-width="3"/>
+        <ellipse cx="60" cy="62" rx="26" ry="22" fill="#FFFFFF" stroke="#1C1917" stroke-width="3"/>
+        <circle cx="51" cy="59" r="3" fill="#1C1917"/>
+        <circle cx="69" cy="59" r="3" fill="#1C1917"/>
+        <ellipse cx="44" cy="65" rx="4.5" ry="2.5" fill="#F9A8D4"/>
+        <ellipse cx="76" cy="65" rx="4.5" ry="2.5" fill="#F9A8D4"/>
+        <path d="M56 65q4 5 8 0" fill="none" stroke="#1C1917" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M44 82c0-8 32-8 32 0v14H44z" fill="#FFFFFF" stroke="#1C1917" stroke-width="3"/>
+      </svg>
+    `);
+
+    const LINE_GREEN_PFP = makeSvgDataUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="60" fill="#06C755"/>
+        <path d="M60 28c-20.5 0-37 13.4-37 30 0 14.9 13.2 27.4 31 29.6 1.2.3 2.9.8 3.3 1.8.4.9.2 2.3.1 3.2l-.5 3.2c-.2.9-.8 3.6 3.2 2 4-1.7 21.5-12.7 29.3-21.7C94.7 52.1 97 44.3 97 58 97 41.4 80.5 28 60 28z" fill="#FFFFFF"/>
+        <text x="60" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="18" fill="#06C755">LINE</text>
+      </svg>
+    `);
+
+    const KEEP_MEMO_PFP = makeSvgDataUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="60" fill="#06C755"/>
+        <path d="M42 34h36v54l-18-12-18 12z" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+      </svg>
+    `);
+
+    const DEFAULT_AVATAR_SILHOUETTE = makeSvgDataUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="60" fill="#2A2A2E"/>
+        <circle cx="60" cy="48" r="18" fill="none" stroke="#6B7280" stroke-width="4"/>
+        <path d="M26 98c4-18 20-26 34-26s30 8 34 26" fill="none" stroke="#6B7280" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+    `);
+
+    const GROUP_PFP = makeSvgDataUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="60" fill="#FBCFE8"/>
+        <circle cx="45" cy="52" r="13" fill="#FFFFFF" stroke="#1C1917" stroke-width="3"/>
+        <circle cx="75" cy="52" r="13" fill="#FFFBEB" stroke="#1C1917" stroke-width="3"/>
+        <path d="M26 92c3-14 14-21 25-21s22 7 25 21" fill="#FFFFFF" stroke="#1C1917" stroke-width="3" stroke-linecap="round"/>
+        <path d="M56 92c2-11 10-17 19-17 9 0 17 6 19 17" fill="#FFFBEB" stroke="#1C1917" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    `);
+
+    const BROWN_SAD_STICKER = makeSvgDataUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+        <ellipse cx="80" cy="84" rx="46" ry="42" fill="#A8643B"/>
+        <circle cx="42" cy="52" r="11" fill="#A8643B"/>
+        <circle cx="118" cy="52" r="11" fill="#A8643B"/>
+        <path d="M56 76q8-6 16 0" fill="none" stroke="#3B1E0E" stroke-width="4" stroke-linecap="round"/>
+        <path d="M88 76q8-6 16 0" fill="none" stroke="#3B1E0E" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="80" cy="96" rx="18" ry="12" fill="#5A2E16"/>
+        <path d="M70 94q10 8 20 0" fill="none" stroke="#3B1E0E" stroke-width="3" stroke-linecap="round"/>
+        <rect x="66" y="122" width="9" height="12" rx="4" fill="#A8643B"/>
+        <rect x="85" y="122" width="9" height="12" rx="4" fill="#A8643B"/>
+      </svg>
+    `);
+
+    const BROWN_HEART_STICKER = makeSvgDataUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+        <path d="M80 128 C30 98 22 52 50 34 C66 24 76 34 80 42 C84 34 94 24 110 34 C138 52 130 98 80 128 Z" fill="#E11D48"/>
+        <ellipse cx="80" cy="102" rx="34" ry="30" fill="#A8643B"/>
+        <circle cx="52" cy="76" r="9" fill="#A8643B"/>
+        <circle cx="108" cy="76" r="9" fill="#A8643B"/>
+        <path d="M62 96q6-5 12 0" fill="none" stroke="#3B1E0E" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M86 96q6-5 12 0" fill="none" stroke="#3B1E0E" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse cx="80" cy="108" rx="9" ry="7" fill="#F43F5E"/>
+      </svg>
+    `);
+
+    const CONY_WAVE_STICKER = makeSvgDataUri(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+        <ellipse cx="66" cy="36" rx="8" ry="26" transform="rotate(-12 66 36)" fill="#FFFFFF" stroke="#1C1917" stroke-width="3.5"/>
+        <ellipse cx="94" cy="36" rx="8" ry="26" transform="rotate(12 94 36)" fill="#FFFFFF" stroke="#1C1917" stroke-width="3.5"/>
+        <ellipse cx="80" cy="78" rx="34" ry="28" fill="#FFFFFF" stroke="#1C1917" stroke-width="3.5"/>
+        <circle cx="68" cy="74" r="3.5" fill="#1C1917"/>
+        <circle cx="92" cy="74" r="3.5" fill="#1C1917"/>
+        <ellipse cx="60" cy="82" rx="6" ry="3.5" fill="#F9A8D4"/>
+        <ellipse cx="100" cy="82" rx="6" ry="3.5" fill="#F9A8D4"/>
+        <path d="M74 84q6 7 12 0" fill="none" stroke="#1C1917" stroke-width="3" stroke-linecap="round"/>
+        <path d="M58 106h44v26H58z" rx="12" fill="#FFFFFF" stroke="#1C1917" stroke-width="3.5"/>
+      </svg>
+    `);
+
+    const BUILTIN_STICKERS = [
+      { id: 'st-1', label: 'Sad Brown', type: 'img', src: BROWN_SAD_STICKER },
+      { id: 'st-2', label: 'Love Brown', type: 'img', src: BROWN_HEART_STICKER },
+      { id: 'st-3', label: 'Cony Hi', type: 'img', src: CONY_WAVE_STICKER },
+      { id: 'st-4', label: 'Kiss', type: 'badge', emoji: '😘', caption: 'mwah!' },
+      { id: 'st-5', label: 'Cry', type: 'badge', emoji: '😭', caption: 'hiks' },
+      { id: 'st-6', label: 'Sparkle', type: 'badge', emoji: '✨', caption: 'yay!' },
+      { id: 'st-7', label: 'Sleepy', type: 'badge', emoji: '😴', caption: 'zzz...' },
+      { id: 'st-8', label: 'Heart', type: 'badge', emoji: '🩷', caption: 'luv' }
+    ];
+
+    // IndexedDB + localStorage Dual Permanent Storage
+    const PermanentStorage = {
+      lastStatus: 'Initializing...',
+      lastBytes: 0,
+      dbPromise: null,
+
+      openDB() {
+        if (this.dbPromise) return this.dbPromise;
+        this.dbPromise = new Promise((resolve) => {
+          try {
+            if (typeof indexedDB === 'undefined') return resolve(null);
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE);
+              }
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = () => resolve(null);
+          } catch (err) {
+            resolve(null);
+          }
+        });
+        return this.dbPromise;
+      },
+
+      async readFromIDB() {
+        const db = await this.openDB();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const store = tx.objectStore(IDB_STORE);
+            const getReq = store.get(IDB_RECORD_KEY);
+            getReq.onsuccess = () => resolve(getReq.result || null);
+            getReq.onerror = () => resolve(null);
+          } catch (err) {
+            resolve(null);
+          }
+        });
+      },
+
+      async writeToIDB(payloadObj) {
+        const db = await this.openDB();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const store = tx.objectStore(IDB_STORE);
+            store.put(payloadObj, IDB_RECORD_KEY);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (err) {
+            resolve(false);
+          }
+        });
+      },
+
+      readFromLocalStorage() {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            if (raw && raw.length > 2) return JSON.parse(raw);
+          }
+        } catch (err) {}
+        return null;
+      },
+
+      writeToLocalStorage(jsonStr) {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.setItem(STORAGE_KEY, jsonStr);
+            return true;
+          }
+        } catch (err) {}
+        return false;
+      },
+
+      async load() {
+        // 1. Primary: IndexedDB (supports large photo attachments & unlimited chats)
+        const idbData = await this.readFromIDB();
+        if (idbData && typeof idbData === 'object') {
+          this.lastStatus = 'Permanent (IndexedDB)';
+          try {
+            this.lastBytes = new Blob([JSON.stringify(idbData)]).size;
+          } catch (e) {}
+          return idbData;
+        }
+
+        // 2. Secondary fallback: localStorage
+        const lsData = this.readFromLocalStorage();
+        if (lsData && typeof lsData === 'object') {
+          this.lastStatus = 'Synced (localStorage)';
+          try {
+            this.lastBytes = new Blob([JSON.stringify(lsData)]).size;
+          } catch (e) {}
+          await this.writeToIDB(lsData);
+          return lsData;
+        }
+
+        this.lastStatus = 'Ready (New)';
+        return null;
+      },
+
+      async save(payloadObj) {
+        let jsonStr = '';
+        try {
+          jsonStr = JSON.stringify(payloadObj);
+          this.lastBytes = new Blob([jsonStr]).size;
+        } catch (err) {}
+
+        const idbOk = await this.writeToIDB(payloadObj);
+        const lsOk = jsonStr ? this.writeToLocalStorage(jsonStr) : false;
+
+        if (idbOk) {
+          this.lastStatus = 'Saved Permanently (IndexedDB)';
+        } else if (lsOk) {
+          this.lastStatus = 'Saved (localStorage)';
+        } else {
+          this.lastStatus = 'Session Memory';
+        }
+        return idbOk || lsOk;
+      },
+
+      async clearAll() {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (err) {}
+        const db = await this.openDB();
+        if (db) {
+          await new Promise((resolve) => {
+            try {
+              const tx = db.transaction(IDB_STORE, 'readwrite');
+              tx.objectStore(IDB_STORE).delete(IDB_RECORD_KEY);
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => resolve();
+            } catch (e) {
+              resolve();
+            }
+          });
+        }
+        this.lastBytes = 0;
+        this.lastStatus = 'Reset';
+      }
+    };
+
+    // =======================================================================
+    // 2. APPLICATION STATE & DEFAULT AU DATA
+    // =======================================================================
+    function createDefaultState() {
+      return {
+        theme: 'cony', // 'cony' | 'dark' | 'classic'
+        activeTab: 'chats', // 'home' | 'chats' | 'news' | 'calls'
+        activeScreen: 'chats-list', // 'chats-list' | 'chat-room' | 'call'
+        activeChatId: 'chat-naireu',
+        activeGroupMemberId: null,
+        replyingToMsgId: null,
+        starredOnlyFilter: false,
+        keyboardVisible: false,
+        shiftActive: false,
+        numericMode: false,
+        playingVnId: null,
+        myProfile: {
+          name: 'You',
+          status: 'AU Storyteller',
+          pfp: CONY_PFP
+        },
+        statusBar: {
+          time: '03.27',
+          airplane: true,
+          battery: '59'
+        },
+        customStickers: [],
+        chats: [
+          {
+            id: 'chat-naireu',
+            isGroup: false,
+            name: 'naireu',
+            pfp: CONY_PFP,
+            customPfp: false,
+            preview: 'baru buka line lg',
+            lastTime: '03.16',
+            members: [],
+            messages: [
+              { id: 'm1', type: 'text', sender: 'partner', text: 'ooiya sekarang kamu ke kl ya', time: '04.42', status: 'Read', starred: false },
+              { id: 'm2', type: 'text', sender: 'partner', text: '🙂', time: '04.42', status: 'Read', starred: false },
+              { id: 'm3', type: 'text', sender: 'partner', text: 'aku mau ngajak nanti sore tadi nya HAHAHA', time: '04.42', status: 'Read', starred: true },
+              { id: 'm4', type: 'text', sender: 'me', text: 'kamu mah', time: '04.44', status: 'Read', starred: false },
+              { id: 'm5', type: 'text', sender: 'me', text: '🤗', time: '04.44', status: 'Read', starred: false },
+              { id: 'm6', type: 'text', sender: 'partner', text: 'lupaa', time: '04.44', status: 'Read', starred: false },
+              { id: 'm7', type: 'text', sender: 'partner', text: 'aku kemarin udah bilang ke mamah da kamu gajadi ikut besokk', time: '04.44', status: 'Read', starred: false },
+              { id: 'm8', type: 'text', sender: 'partner', text: 'kamu flight kapaan', time: '19.32', status: 'Read', starred: false },
+              { id: 'm9', type: 'text', sender: 'partner', text: 'safe flight bondoll', time: '23.08', status: 'Read', starred: true },
+              { id: 'm10', type: 'sticker', sender: 'partner', stickerId: 'st-1', src: BROWN_SAD_STICKER, label: 'Sad Brown', time: '23.16', status: 'Read', starred: false },
+              { id: 'm11', type: 'text', sender: 'partner', text: 'kabarin kalo bisa', time: '23.36', status: 'Read', starred: false },
+              { id: 'm12', type: 'text', sender: 'partner', text: 'niteee', time: '23.36', status: 'Read', starred: false },
+              { id: 'm13', type: 'date', label: 'Today' },
+              { id: 'm14', type: 'text', sender: 'me', text: 'baru buka line lg', time: '03.16', status: 'Read', starred: false }
+            ]
+          },
+          {
+            id: 'chat-line-official',
+            isGroup: false,
+            name: 'LINE',
+            pfp: LINE_GREEN_PFP,
+            customPfp: true,
+            preview: 'You registered an email address.',
+            lastTime: '7/10',
+            members: [],
+            messages: [
+              { id: 'l1', type: 'text', sender: 'partner', text: 'You registered an email address.', time: '09.00', status: 'Read', starred: false }
+            ]
+          },
+          {
+            id: 'chat-keep-memo',
+            isGroup: false,
+            name: 'Keep Memo',
+            pfp: KEEP_MEMO_PFP,
+            customPfp: true,
+            preview: 'Send any messages, photos, videos, and links you want to keep for yourself.',
+            lastTime: '',
+            members: [],
+            messages: [
+              { id: 'k1', type: 'text', sender: 'me', text: 'AU plot note: flight jam 07.00 pagi.', time: '02.15', status: 'Read', starred: true }
+            ]
+          }
+        ],
+        callLogs: [
+          { id: 'cl-1', name: 'naireu', time: 'Yesterday 23.18', type: 'incoming', duration: '04:12' }
+        ]
+      };
+    }
+
+    const state = createDefaultState();
+
+    function sanitizeChatItem(chat, idx = 0) {
+      const isGroup = Boolean(chat && chat.isGroup);
+      const members = Array.isArray(chat && chat.members)
+        ? chat.members.map((m, mIdx) => ({
+            id: m && m.id ? String(m.id) : `mem-${idx}-${mIdx}-${Date.now()}`,
+            name: (m && m.name ? String(m.name) : `Member ${mIdx + 1}`).trim() || `Member ${mIdx + 1}`,
+            pfp: m && m.pfp ? String(m.pfp) : CONY_PFP
+          }))
+        : [];
+      const messages = Array.isArray(chat && chat.messages) ? chat.messages.filter(Boolean) : [];
+      const lastMsg = [...messages].reverse().find((m) => m.type !== 'date');
+      let fallbackPreview = '';
+      if (lastMsg) {
+        if (lastMsg.type === 'unsent') fallbackPreview = lastMsg.sender === 'me' ? 'You unsent a message.' : `${lastMsg.senderName || chat.name || 'Someone'} unsent a message.`;
+        else if (lastMsg.type === 'sticker') fallbackPreview = 'Sent a sticker';
+        else if (lastMsg.type === 'photo') fallbackPreview = 'Sent a photo';
+        else if (lastMsg.type === 'vn') fallbackPreview = 'Sent a voice message';
+        else if (lastMsg.type === 'location') fallbackPreview = 'Sent a location';
+        else if (lastMsg.type === 'call') fallbackPreview = lastMsg.callStatus === 'missed' ? 'Missed call' : 'Voice call';
+        else fallbackPreview = String(lastMsg.text || '');
+      }
+
+      return {
+        id: chat && chat.id ? String(chat.id) : `chat-${idx}-${Date.now()}`,
+        isGroup,
+        name: (chat && chat.name ? String(chat.name) : (isGroup ? 'AU Group' : 'Contact')).trim() || 'Contact',
+        pfp: chat && chat.pfp ? String(chat.pfp) : (isGroup ? GROUP_PFP : CONY_PFP),
+        customPfp: Boolean(chat && chat.customPfp),
+        preview: chat && typeof chat.preview === 'string' ? chat.preview : fallbackPreview,
+        lastTime: chat && typeof chat.lastTime === 'string' ? chat.lastTime : (lastMsg && lastMsg.time ? String(lastMsg.time) : ''),
+        members,
+        messages
+      };
+    }
+
+    function buildSerializablePayload() {
+      const normalizedChats = (state.chats || []).map((c, idx) => sanitizeChatItem(c, idx));
+      return {
+        version: 4,
+        savedAt: new Date().toISOString(),
+        theme: ['cony', 'dark', 'classic'].includes(state.theme) ? state.theme : 'cony',
+        activeChatId: state.activeChatId,
+        activeGroupMemberId: state.activeGroupMemberId || null,
+        myProfile: {
+          name: (state.myProfile && state.myProfile.name) || 'You',
+          status: (state.myProfile && state.myProfile.status) || 'AU Storyteller',
+          pfp: (state.myProfile && state.myProfile.pfp) || CONY_PFP
+        },
+        statusBar: {
+          time: (state.statusBar && state.statusBar.time) || '03.27',
+          airplane: Boolean(state.statusBar && state.statusBar.airplane),
+          battery: String((state.statusBar && state.statusBar.battery) || '59')
+        },
+        customStickers: Array.isArray(state.customStickers) ? state.customStickers : [],
+        chats: normalizedChats,
+        callLogs: Array.isArray(state.callLogs) ? state.callLogs : []
+      };
+    }
+
+    let saveDebounceTimer = null;
+    function saveStateImmediate() {
+      const payload = buildSerializablePayload();
+      return PermanentStorage.save(payload);
+    }
+
+    function persistState() {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(() => {
+        saveStateImmediate();
+      }, 60);
+    }
+
+    function applyParsedPayload(saved) {
+      if (!saved || typeof saved !== 'object') return false;
+      const defaults = createDefaultState();
+
+      if (['cony', 'dark', 'classic'].includes(saved.theme)) {
+        state.theme = saved.theme;
+      }
+      if (saved.myProfile && typeof saved.myProfile === 'object') {
+        state.myProfile = { ...defaults.myProfile, ...saved.myProfile };
+      }
+      if (saved.statusBar && typeof saved.statusBar === 'object') {
+        state.statusBar = { ...defaults.statusBar, ...saved.statusBar };
+      }
+      if (Array.isArray(saved.customStickers)) {
+        state.customStickers = saved.customStickers;
+      }
+      if (Array.isArray(saved.callLogs)) {
+        state.callLogs = saved.callLogs;
+      }
+
+      if (Array.isArray(saved.chats) && saved.chats.length > 0) {
+        state.chats = saved.chats.map((c, idx) => sanitizeChatItem(c, idx));
+      } else {
+        state.chats = defaults.chats;
+      }
+
+      const exists = state.chats.some((c) => c.id === saved.activeChatId);
+      state.activeChatId = exists ? saved.activeChatId : state.chats[0].id;
+      state.activeGroupMemberId = saved.activeGroupMemberId || null;
+      return true;
+    }
+
+    // =======================================================================
+    // 3. DOM HELPERS & THEME ENGINE (Including Theme-Matched iOS Keyboard)
+    // =======================================================================
+    const $ = (id) => document.getElementById(id);
+
+    function getActiveChat() {
+      return state.chats.find((c) => c.id === state.activeChatId) || state.chats[0];
+    }
+
+    function getAllStickers() {
+      return [...BUILTIN_STICKERS, ...(state.customStickers || [])];
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function applyTheme() {
+      const shell = $('app-shell');
+      const capsule = $('top-action-capsule');
+      const navPill = $('bottom-nav-pill');
+      const roomHeader = $('room-header');
+      const msgContainer = $('messages-container');
+      const inputBar = $('chat-input-bar');
+      const inputPill = $('input-pill-box');
+      const attDrawer = $('attachment-drawer');
+      const stickerDrawer = $('sticker-drawer');
+      const modalCard = $('modal-card');
+      const unsentBanner = $('unsent-banner');
+      const groupPopover = $('group-sender-popover');
+      const iosKb = $('ios-keyboard');
+      const kbPredRow = $('kb-pred-row');
+
+      msgContainer.classList.remove('cony-chat-wallpaper', 'dark-chat-wallpaper', 'classic-chat-wallpaper');
+
+      if (state.theme === 'dark') {
+        shell.style.backgroundColor = '#111113';
+        shell.style.color = '#F5F5F7';
+
+        capsule.className = 'flex items-center space-x-3.5 px-4 py-2.5 rounded-full shadow-sm border bg-[#232326] border-white/10 text-white';
+        navPill.className = 'pointer-events-auto w-full max-w-[370px] h-[66px] rounded-full px-2 py-1.5 flex items-center justify-between shadow-lg border bg-[#222225]/95 border-white/10 text-white backdrop-blur-md';
+
+        roomHeader.style.backgroundColor = '#111113';
+        roomHeader.style.color = '#F5F5F7';
+        msgContainer.classList.add('dark-chat-wallpaper');
+
+        inputBar.style.backgroundColor = '#111113';
+        inputBar.style.color = '#E5E7EB';
+        inputPill.className = 'flex-1 min-w-0 h-10 rounded-full px-3.5 flex items-center border bg-[#242427] border-white/10 text-white';
+
+        attDrawer.style.backgroundColor = '#1C1C20';
+        attDrawer.style.borderColor = 'rgba(255,255,255,0.08)';
+        attDrawer.style.color = '#F5F5F7';
+
+        stickerDrawer.style.backgroundColor = '#1C1C20';
+        stickerDrawer.style.borderColor = 'rgba(255,255,255,0.08)';
+        stickerDrawer.style.color = '#F5F5F7';
+
+        modalCard.style.backgroundColor = '#202024';
+        modalCard.style.color = '#F5F5F7';
+
+        groupPopover.style.backgroundColor = 'rgba(32, 32, 36, 0.96)';
+        groupPopover.style.borderColor = 'rgba(255,255,255,0.12)';
+        groupPopover.style.color = '#F5F5F7';
+
+        unsentBanner.style.backgroundColor = 'rgba(63, 63, 70, 0.92)';
+        unsentBanner.style.color = '#F4F4F5';
+
+        iosKb.style.backgroundColor = '#1E1E22';
+        iosKb.style.color = '#F5F5F7';
+        kbPredRow.style.borderColor = 'rgba(255,255,255,0.1)';
+      } else if (state.theme === 'classic') {
+        shell.style.backgroundColor = '#F8FAFC';
+        shell.style.color = '#0F172A';
+
+        capsule.className = 'flex items-center space-x-3.5 px-4 py-2.5 rounded-full shadow-sm border bg-white border-slate-200 text-slate-900';
+        navPill.className = 'pointer-events-auto w-full max-w-[370px] h-[66px] rounded-full px-2 py-1.5 flex items-center justify-between shadow-lg border bg-white/95 border-slate-200 text-slate-900 backdrop-blur-md';
+
+        roomHeader.style.backgroundColor = '#7C9CC9';
+        roomHeader.style.color = '#FFFFFF';
+        msgContainer.classList.add('classic-chat-wallpaper');
+
+        inputBar.style.backgroundColor = '#FFFFFF';
+        inputBar.style.color = '#1E293B';
+        inputPill.className = 'flex-1 min-w-0 h-10 rounded-full px-3.5 flex items-center border bg-slate-100 border-slate-200 text-slate-900';
+
+        attDrawer.style.backgroundColor = '#FFFFFF';
+        attDrawer.style.borderColor = '#E2E8F0';
+        attDrawer.style.color = '#0F172A';
+
+        stickerDrawer.style.backgroundColor = '#FFFFFF';
+        stickerDrawer.style.borderColor = '#E2E8F0';
+        stickerDrawer.style.color = '#0F172A';
+
+        modalCard.style.backgroundColor = '#FFFFFF';
+        modalCard.style.color = '#0F172A';
+
+        groupPopover.style.backgroundColor = 'rgba(255, 255, 255, 0.97)';
+        groupPopover.style.borderColor = '#CBD5E1';
+        groupPopover.style.color = '#0F172A';
+
+        unsentBanner.style.backgroundColor = 'rgba(30, 41, 59, 0.88)';
+        unsentBanner.style.color = '#FFFFFF';
+
+        iosKb.style.backgroundColor = '#D1D5DB';
+        iosKb.style.color = '#111827';
+        kbPredRow.style.borderColor = 'rgba(0,0,0,0.1)';
+      } else {
+        // Default Cony Soft Pink
+        shell.style.backgroundColor = '#FDF4F6';
+        shell.style.color = '#1C1917';
+
+        capsule.className = 'flex items-center space-x-3.5 px-4 py-2.5 rounded-full shadow-sm border bg-white/85 border-pink-200/70 text-[#1C1917]';
+        navPill.className = 'pointer-events-auto w-full max-w-[370px] h-[66px] rounded-full px-2 py-1.5 flex items-center justify-between shadow-lg border bg-white/90 border-pink-200/60 text-[#1C1917] backdrop-blur-md';
+
+        roomHeader.style.backgroundColor = '#F9E5EB';
+        roomHeader.style.color = '#1C1917';
+        msgContainer.classList.add('cony-chat-wallpaper');
+
+        inputBar.style.backgroundColor = '#F7CBD6';
+        inputBar.style.color = '#1C1917';
+        inputPill.className = 'flex-1 min-w-0 h-10 rounded-full px-3.5 flex items-center border bg-white border-pink-200 text-[#1C1917]';
+
+        attDrawer.style.backgroundColor = '#FBE8EE';
+        attDrawer.style.borderColor = '#F2C6D4';
+        attDrawer.style.color = '#1C1917';
+
+        stickerDrawer.style.backgroundColor = '#FBE8EE';
+        stickerDrawer.style.borderColor = '#F2C6D4';
+        stickerDrawer.style.color = '#1C1917';
+
+        modalCard.style.backgroundColor = '#FFF8FA';
+        modalCard.style.color = '#1C1917';
+
+        groupPopover.style.backgroundColor = 'rgba(255, 248, 250, 0.97)';
+        groupPopover.style.borderColor = '#F2C6D4';
+        groupPopover.style.color = '#1C1917';
+
+        unsentBanner.style.backgroundColor = 'rgba(216, 175, 187, 0.92)';
+        unsentBanner.style.color = '#FFFFFF';
+
+        iosKb.style.backgroundColor = '#F2C6D4';
+        iosKb.style.color = '#1C1917';
+        kbPredRow.style.borderColor = 'rgba(0,0,0,0.1)';
+      }
+
+      buildIosKeyboard();
+      renderNavActiveState();
+      if (state.activeScreen === 'chats-list') {
+        renderChatsList();
+      } else if (state.activeScreen === 'chat-room') {
+        renderMessages();
+      }
+    }
+
+    function syncStatusBarUI() {
+      $('sb-time').textContent = state.statusBar.time || '03.27';
+      $('sb-battery').textContent = state.statusBar.battery || '59';
+      if (state.statusBar.airplane) {
+        $('sb-airplane').classList.remove('hidden');
+        $('sb-signal').classList.add('hidden');
+      } else {
+        $('sb-airplane').classList.add('hidden');
+        $('sb-signal').classList.remove('hidden');
+      }
+    }
+
+    // =======================================================================
+    // 4. CHATS LIST & SECONDARY TABS RENDERING
+    // =======================================================================
+    function renderNavActiveState() {
+      const activePillBg = state.theme === 'dark' ? '#36363B' : (state.theme === 'classic' ? '#E2E8F0' : '#EADCE1');
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        const isCurrent = btn.dataset.tab === state.activeTab;
+        btn.style.backgroundColor = isCurrent ? activePillBg : 'transparent';
+      });
+    }
+
+    function renderChatsList() {
+      const container = $('chats-list-container');
+      const secContainer = $('secondary-tab-container');
+      const pageTitle = $('tab-page-title');
+
+      const tabLabels = {
+        home: 'Home',
+        chats: 'Chats',
+        news: 'News',
+        calls: 'Calls'
+      };
+      pageTitle.textContent = tabLabels[state.activeTab] || 'Chats';
+
+      if (state.activeTab !== 'chats') {
+        container.classList.add('hidden');
+        secContainer.classList.remove('hidden');
+        renderSecondaryTab();
+        return;
+      }
+
+      container.classList.remove('hidden');
+      secContainer.classList.add('hidden');
+      container.innerHTML = '';
+
+      state.chats.forEach((chat) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between py-2.5 px-1.5 rounded-2xl hover:bg-black/5 transition-colors cursor-pointer';
+
+        const pfpSrc = chat.customPfp ? chat.pfp : (state.theme === 'dark' ? DEFAULT_AVATAR_SILHOUETTE : chat.pfp);
+        const subColor = state.theme === 'dark' ? 'text-neutral-400' : 'text-[#9CA3AF]';
+        const groupBadge = chat.isGroup
+          ? `<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded-full bg-pink-500/15 text-pink-500 font-semibold">(${(chat.members || []).length + 1})</span>`
+          : '';
+
+        row.innerHTML = `
+          <div class="flex items-center space-x-3.5 min-w-0 flex-1">
+            <img data-pfp-chat-id="${chat.id}" src="${pfpSrc}" alt="${escapeHtml(chat.name)}" title="Tap to change photo"
+                 class="w-[54px] h-[54px] rounded-full object-cover shrink-0 border border-black/5 active:scale-95 transition-transform" />
+            <div data-open-chat-id="${chat.id}" class="min-w-0 flex-1">
+              <div class="flex items-center">
+                <span class="text-[16px] font-semibold truncate">${escapeHtml(chat.name)}</span>
+                ${groupBadge}
+              </div>
+              <p class="text-[14px] ${subColor} truncate mt-0.5">${escapeHtml(chat.preview || '')}</p>
+            </div>
+          </div>
+          <div data-open-chat-id="${chat.id}" class="text-[12px] ${subColor} pl-2 shrink-0 tabular-nums self-start pt-1">
+            ${escapeHtml(chat.lastTime || '')}
+          </div>
+        `;
+
+        row.querySelector(`[data-pfp-chat-id="${chat.id}"]`).addEventListener('click', (e) => {
+          e.stopPropagation();
+          openEditChatProfileModal(chat.id);
+        });
+
+        row.querySelectorAll(`[data-open-chat-id="${chat.id}"]`).forEach((el) => {
+          el.addEventListener('click', () => {
+            openChatRoom(chat.id);
+          });
+        });
+
+        container.appendChild(row);
+      });
+    }
+
+    function renderSecondaryTab() {
+      const sec = $('secondary-tab-container');
+      const cardClass = state.theme === 'dark' ? 'bg-[#242428] border-white/10' : 'bg-white/85 border-black/5';
+
+      if (state.activeTab === 'home') {
+        sec.innerHTML = `
+          <div class="p-4 rounded-3xl border ${cardClass} flex items-center space-x-3.5">
+            <img src="${state.myProfile.pfp}" class="w-14 h-14 rounded-full object-cover" alt="My PFP" />
+            <div class="flex-1 min-w-0">
+              <div class="font-bold text-base truncate">${escapeHtml(state.myProfile.name)}</div>
+              <div class="text-xs opacity-70 truncate">${escapeHtml(state.myProfile.status)}</div>
+            </div>
+            <button id="btn-edit-my-profile" type="button" class="px-3 py-1.5 rounded-full bg-pink-500 text-white text-xs font-semibold active:scale-95">Edit</button>
+          </div>
+          <div class="p-4 rounded-3xl border ${cardClass} space-y-2">
+            <div class="text-xs font-semibold uppercase opacity-60">Friends & Groups (${state.chats.length})</div>
+            ${state.chats.map((c) => `
+              <button data-jump-chat="${c.id}" type="button" class="w-full py-2 flex items-center space-x-3 text-left active:opacity-70">
+                <img src="${c.pfp}" class="w-10 h-10 rounded-full object-cover" alt="" />
+                <span class="font-medium text-sm flex-1 truncate">${escapeHtml(c.name)}</span>
+                <span class="text-xs opacity-50">${c.isGroup ? 'Group' : 'Chat'}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        $('btn-edit-my-profile').addEventListener('click', openEditMyProfileModal);
+        sec.querySelectorAll('[data-jump-chat]').forEach((b) => {
+          b.addEventListener('click', () => openChatRoom(b.dataset.jumpChat));
+        });
+      } else if (state.activeTab === 'news') {
+        sec.innerHTML = `
+          <div class="p-4 rounded-3xl border ${cardClass} space-y-2">
+            <div class="text-xs font-bold text-pink-500 uppercase">AU Storyteller Tips</div>
+            <div class="font-bold text-base">Tap vs. Press & Hold Sending</div>
+            <p class="text-xs opacity-75 leading-relaxed">• <b>Tap</b> Send (or Enter) to send on the right as You.<br/>• <b>Press & Hold (~420ms)</b> Send to send on the left as your partner—or pick which Group Member speaks!<br/>• Tap any chat bubble to Reply, Star ★, Unsent, or edit Read/timestamp.</p>
+          </div>
+          <div class="p-4 rounded-3xl border ${cardClass} space-y-2">
+            <div class="text-xs font-semibold uppercase opacity-60">Permanent IndexedDB Storage</div>
+            <p class="text-xs opacity-75">All rooms, members, uploaded photos, and custom stickers are stored permanently in IndexedDB. You can also export/import JSON backups anytime from the menu.</p>
+          </div>
+        `;
+      } else if (state.activeTab === 'calls') {
+        sec.innerHTML = `
+          <div class="p-4 rounded-3xl border ${cardClass} space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase opacity-60">Call History</span>
+              <button id="btn-start-fake-call-tab" type="button" class="px-3 py-1 rounded-full bg-pink-500 text-white text-xs font-semibold active:scale-95">+ Fake Call</button>
+            </div>
+            ${state.callLogs.length ? state.callLogs.map((log) => `
+              <div class="flex items-center justify-between py-1.5 border-b border-current/5 last:border-none">
+                <div>
+                  <div class="text-sm font-semibold">${escapeHtml(log.name)}</div>
+                  <div class="text-xs opacity-60">${escapeHtml(log.time)} • ${log.type === 'missed' ? '<span class="text-rose-500">Missed call</span>' : 'Voice call'}</div>
+                </div>
+                <span class="text-xs font-mono opacity-75">${escapeHtml(log.duration || '')}</span>
+              </div>
+            `).join('') : '<div class="text-xs opacity-60 py-2">No call logs yet.</div>'}
+          </div>
+        `;
+        $('btn-start-fake-call-tab').addEventListener('click', () => {
+          openChatRoom(state.activeChatId);
+          openCallScreen('incoming');
+        });
+      }
+    }
+
+    // =======================================================================
+    // 5. CHAT ROOM & MESSAGE BUBBLE RENDERING
+    // =======================================================================
+    function showScreen(screenName) {
+      state.activeScreen = screenName;
+      $('screen-chats-list').classList.toggle('hidden', screenName !== 'chats-list');
+      $('screen-chat-room').classList.toggle('hidden', screenName !== 'chat-room');
+      $('screen-call').classList.toggle('hidden', screenName !== 'call');
+      $('status-bar').classList.toggle('hidden', screenName === 'call');
+    }
+
+    function openChatRoom(chatId) {
+      state.activeChatId = chatId;
+      state.replyingToMsgId = null;
+      state.starredOnlyFilter = false;
+      $('reply-preview-bar').classList.add('hidden');
+      $('starred-filter-bar').classList.add('hidden');
+      $('attachment-drawer').classList.add('hidden');
+      $('sticker-drawer').classList.add('hidden');
+      $('group-sender-popover').classList.add('hidden');
+
+      const chat = getActiveChat();
+      if (chat.isGroup && Array.isArray(chat.members) && chat.members.length > 0) {
+        if (!chat.members.some((m) => m.id === state.activeGroupMemberId)) {
+          state.activeGroupMemberId = chat.members[0].id;
+        }
+      } else {
+        state.activeGroupMemberId = null;
+      }
+
+      updateRoomHeader();
+      showScreen('chat-room');
+      applyTheme();
+      renderMessages();
+      scrollRoomToBottom();
+      persistState();
+    }
+
+    function updateRoomHeader() {
+      const chat = getActiveChat();
+      $('room-header-name').textContent = chat.name;
+      const pfpEl = $('room-header-pfp');
+      const countEl = $('room-header-count');
+
+      if (chat.isGroup) {
+        pfpEl.src = chat.pfp || GROUP_PFP;
+        pfpEl.classList.remove('hidden');
+        countEl.textContent = `(${(chat.members || []).length + 1})`;
+        countEl.classList.remove('hidden');
+      } else {
+        pfpEl.classList.add('hidden');
+        countEl.classList.add('hidden');
+      }
+    }
+
+    function getGroupMemberById(chat, memberId) {
+      if (!chat || !chat.isGroup || !Array.isArray(chat.members)) return null;
+      return chat.members.find((m) => m.id === memberId) || chat.members[0] || null;
+    }
+
+    function renderMessages() {
+      const chat = getActiveChat();
+      const container = $('messages-container');
+      container.innerHTML = '';
+
+      const msgs = state.starredOnlyFilter
+        ? chat.messages.filter((m) => m.starred && !['date', 'unsent'].includes(m.type))
+        : chat.messages;
+
+      msgs.forEach((msg) => {
+        if (msg.type === 'date') {
+          const pillBg = state.theme === 'dark'
+            ? 'bg-white/10 text-neutral-300'
+            : (state.theme === 'classic' ? 'bg-black/15 text-white' : 'bg-[#E5B8C5]/85 text-white');
+          const dateEl = document.createElement('div');
+          dateEl.className = 'flex justify-center my-2';
+          dateEl.innerHTML = `<span data-msg-id="${msg.id}" class="msg-tap px-3 py-0.5 rounded-full text-[11px] font-medium cursor-pointer ${pillBg}">${escapeHtml(msg.label || 'Today')}</span>`;
+          container.appendChild(dateEl);
+          return;
+        }
+
+        if (msg.type === 'unsent') {
+          const noteColor = state.theme === 'dark' ? 'text-neutral-400' : (state.theme === 'classic' ? 'text-white/85' : 'text-[#9E7B86]');
+          const unsentEl = document.createElement('div');
+          unsentEl.className = `text-center text-[12px] py-1 cursor-pointer ${noteColor}`;
+          unsentEl.dataset.msgId = msg.id;
+          const label = msg.sender === 'me'
+            ? 'You unsent a message.'
+            : `${msg.senderName || chat.name || 'Someone'} unsent a message.`;
+          unsentEl.textContent = label;
+          unsentEl.addEventListener('click', () => openMessageContextModal(msg.id));
+          container.appendChild(unsentEl);
+          return;
+        }
+
+        const isMe = msg.sender === 'me';
+        const row = document.createElement('div');
+        row.className = `flex items-end ${isMe ? 'justify-end' : 'justify-start'} space-x-2`;
+
+        // Left avatar & member sender label for incoming / group member
+        let leftAvatarHtml = '';
+        let senderLabelHtml = '';
+        if (!isMe) {
+          let avatarSrc = DEFAULT_AVATAR_SILHOUETTE;
+          if (chat.isGroup) {
+            const mem = getGroupMemberById(chat, msg.memberId);
+            avatarSrc = (mem && mem.pfp) || CONY_PFP;
+            const memName = msg.senderName || (mem && mem.name) || 'Member';
+            const nameColor = state.theme === 'dark' ? 'text-neutral-300' : (state.theme === 'classic' ? 'text-white/95' : 'text-[#6B4C56]');
+            senderLabelHtml = `<div class="text-[11px] font-semibold mb-0.5 ml-1 ${nameColor}">${escapeHtml(memName)}</div>`;
+          } else if (state.theme !== 'dark') {
+            avatarSrc = chat.pfp || CONY_PFP;
+          }
+          leftAvatarHtml = `
+            <img src="${avatarSrc}" alt="avatar" class="w-8 h-8 rounded-full object-cover shrink-0 mb-0.5 border border-black/5 self-start mt-0.5" />
+          `;
+        }
+
+        // Bubble colors matching Dark, Classic, and Cony Soft Pink
+        let meBg, meText, meBorder, partnerBg, partnerText, partnerBorder, metaColor, extraLeftClass;
+        if (state.theme === 'dark') {
+          meBg = '#383838';
+          meText = '#F5F5F7';
+          meBorder = 'none';
+          partnerBg = '#262626';
+          partnerText = '#E5E7EB';
+          partnerBorder = 'none';
+          metaColor = 'text-[#9CA3AF]';
+          extraLeftClass = '';
+        } else if (state.theme === 'classic') {
+          meBg = '#8DE055';
+          meText = '#111827';
+          meBorder = 'none';
+          partnerBg = '#FFFFFF';
+          partnerText = '#111827';
+          partnerBorder = 'none';
+          metaColor = 'text-white/90';
+          extraLeftClass = '';
+        } else {
+          // Cony Soft Pink
+          meBg = '#FFFFFF';
+          meText = '#1C1917';
+          meBorder = '1px solid #F3C4D2';
+          partnerBg = '#F9E6EC';
+          partnerText = '#1C1917';
+          partnerBorder = '1px solid #EAB5C4';
+          metaColor = 'text-[#7C6A70]';
+          extraLeftClass = 'cony-heart-accent';
+        }
+
+        const bubbleBg = isMe ? meBg : partnerBg;
+        const bubbleText = isMe ? meText : partnerText;
+        const bubbleBorder = isMe ? meBorder : partnerBorder;
+
+        // Reply quote card inside bubble
+        let replyQuoteHtml = '';
+        if (msg.replyTo) {
+          replyQuoteHtml = `
+            <div class="mb-1.5 pb-1.5 border-b border-current/15 flex items-center space-x-2">
+              <img src="${msg.replyTo.pfp || CONY_PFP}" alt="" class="w-6 h-6 rounded-full object-cover shrink-0" />
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold leading-tight truncate">${escapeHtml(msg.replyTo.senderName || 'Reply')}</div>
+                <div class="text-[11px] opacity-65 truncate max-w-[165px]">${escapeHtml(msg.replyTo.text || '')}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        // Message body by type
+        let bubble = '';
+        if (msg.type === 'sticker') {
+          if (msg.src) {
+            bubble = `
+              <div data-msg-id="${msg.id}" class="msg-tap cursor-pointer active:scale-95 transition-transform">
+                <img src="${msg.src}" alt="${escapeHtml(msg.label || 'Sticker')}" class="w-28 h-28 object-contain rounded-2xl" />
+              </div>
+            `;
+          } else {
+            bubble = `
+              <div data-msg-id="${msg.id}" class="msg-tap px-4 py-2.5 rounded-2xl text-center cursor-pointer active:scale-95 transition-transform"
+                   style="background-color:${bubbleBg};color:${bubbleText};border:${bubbleBorder};">
+                <div class="text-4xl leading-none">${escapeHtml(msg.emoji || '🩷')}</div>
+                ${msg.caption ? `<div class="text-[11px] font-semibold mt-1 opacity-80">${escapeHtml(msg.caption)}</div>` : ''}
+              </div>
+            `;
+          }
+        } else if (msg.type === 'photo') {
+          bubble = `
+            <div data-msg-id="${msg.id}" class="msg-tap rounded-2xl overflow-hidden max-w-[215px] shadow-sm cursor-pointer border border-black/10">
+              <img src="${msg.imageUrl}" alt="Photo" class="w-full max-h-60 object-cover block" />
+            </div>
+          `;
+        } else if (msg.type === 'vn') {
+          const bars = [45, 80, 55, 95, 65, 85, 45, 90, 70, 50, 80, 60, 40, 75];
+          const isPlaying = state.playingVnId === msg.id;
+          bubble = `
+            <div data-msg-id="${msg.id}" class="msg-tap min-w-[180px] max-w-[235px] rounded-[18px] px-3.5 py-2.5 flex items-center space-x-2.5 cursor-pointer ${isMe ? 'bubble-right' : 'bubble-left ' + extraLeftClass}"
+                 style="--tail-color:${bubbleBg};background-color:${bubbleBg};color:${bubbleText};border:${bubbleBorder};">
+              <button data-play-vn="${msg.id}" type="button" title="Play / Pause VN" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 bg-pink-500 text-white active:scale-90">
+                ${isPlaying
+                  ? '<span class="text-[11px] font-bold">❚❚</span>'
+                  : '<svg class="w-3.5 h-3.5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>'}
+              </button>
+              <div class="flex-1 flex items-center space-x-[2px] h-5">
+                ${bars.map((h, bIdx) => {
+                  const delay = (bIdx % 5) * 0.1;
+                  return `<span class="w-[2.5px] rounded-full ${isPlaying ? 'vn-playing-bar' : 'opacity-75'}" style="animation-delay:${delay}s;height:${Math.round(h * 0.17)}px;background-color:${isPlaying ? '#EC4899' : 'currentColor'};"></span>`;
+                }).join('')}
+              </div>
+              <span class="text-[12px] font-semibold tabular-nums shrink-0">${escapeHtml(msg.duration || '0:12')}</span>
+            </div>
+          `;
+        } else if (msg.type === 'location') {
+          bubble = `
+            <div data-msg-id="${msg.id}" class="msg-tap w-[220px] rounded-2xl overflow-hidden shadow-sm cursor-pointer ${isMe ? 'bubble-right' : 'bubble-left ' + extraLeftClass}"
+                 style="--tail-color:${bubbleBg};background-color:${bubbleBg};color:${bubbleText};border:${bubbleBorder};">
+              <div class="h-24 bg-gradient-to-br from-emerald-200 via-teal-100 to-sky-200 flex flex-col items-center justify-center text-slate-800 relative">
+                <span class="text-2xl">📍</span>
+                <span class="text-[10px] font-semibold uppercase tracking-wider opacity-70 mt-0.5">Location Pin</span>
+              </div>
+              <div class="px-3 py-2">
+                <div class="text-[13px] font-bold truncate">${escapeHtml(msg.placeName || 'Shared Location')}</div>
+                <div class="text-[11px] opacity-70 truncate">${escapeHtml(msg.address || 'Tap to edit location')}</div>
+              </div>
+            </div>
+          `;
+        } else if (msg.type === 'call') {
+          const isMissed = msg.callStatus === 'missed';
+          bubble = `
+            <div data-msg-id="${msg.id}" class="msg-tap rounded-[18px] px-3.5 py-2.5 flex items-center space-x-2.5 cursor-pointer ${isMe ? 'bubble-right' : 'bubble-left ' + extraLeftClass}"
+                 style="--tail-color:${bubbleBg};background-color:${bubbleBg};color:${bubbleText};border:${bubbleBorder};">
+              <span class="text-base ${isMissed ? 'text-rose-500' : 'text-emerald-500'}">📞</span>
+              <div class="text-[13px] font-medium">
+                ${isMissed ? '<span class="text-rose-500 font-semibold">Missed call</span>' : `Voice call • ${escapeHtml(msg.duration || '01:24')}`}
+              </div>
+            </div>
+          `;
+        } else {
+          // Standard text message
+          bubble = `
+            <div data-msg-id="${msg.id}" class="msg-tap max-w-[248px] rounded-[18px] px-3.5 py-2 text-[15px] leading-[1.35] break-words cursor-pointer ${isMe ? 'bubble-right' : 'bubble-left ' + extraLeftClass}"
+                 style="--tail-color:${bubbleBg};background-color:${bubbleBg};color:${bubbleText};border:${bubbleBorder};">
+              ${replyQuoteHtml}
+              <span>${escapeHtml(msg.text || '')}</span>
+            </div>
+          `;
+        }
+
+        // Star indicator + Read/Delivered + Timestamp
+        const starBadge = msg.starred ? `<span class="text-amber-400 text-[11px] leading-none block mb-0.5">★</span>` : '';
+        const statusText = isMe && msg.status ? `<span class="block leading-tight">${escapeHtml(msg.status)}</span>` : '';
+        const metaBlock = `
+          <div class="text-[10.5px] ${metaColor} shrink-0 tabular-nums leading-tight pb-0.5 ${isMe ? 'text-right pr-1' : 'text-left pl-1'}">
+            ${starBadge}
+            ${statusText}
+            <span>${escapeHtml(msg.time || '')}</span>
+          </div>
+        `;
+
+        if (isMe) {
+          row.innerHTML = `${metaBlock}${bubble}`;
+        } else {
+          row.innerHTML = `
+            ${leftAvatarHtml}
+            <div class="flex flex-col min-w-0">
+              ${senderLabelHtml}
+              <div class="flex items-end space-x-1">
+                ${bubble}
+                ${metaBlock}
+              </div>
+            </div>
+          `;
+        }
+
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll('.msg-tap').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          const playBtn = e.target.closest('[data-play-vn]');
+          if (playBtn) {
+            e.stopPropagation();
+            const vnId = playBtn.dataset.playVn;
+            state.playingVnId = state.playingVnId === vnId ? null : vnId;
+            renderMessages();
+            return;
+          }
+          openMessageContextModal(el.dataset.msgId);
+        });
+      });
+    }
+
+    function scrollRoomToBottom() {
+      const c = $('messages-container');
+      requestAnimationFrame(() => {
+        c.scrollTop = c.scrollHeight;
+      });
+    }
+
+    // =======================================================================
+    // 6. TWO-WAY SENDING: TAP = ME, HOLD (~420ms) = PARTNER OR GROUP PICKER
+    // =======================================================================
+    function resolveIncomingSenderMeta(chat, overrideMemberId = null) {
+      if (chat.isGroup) {
+        const targetId = overrideMemberId || state.activeGroupMemberId;
+        const mem = getGroupMemberById(chat, targetId);
+        if (mem) {
+          return {
+            sender: 'partner',
+            memberId: mem.id,
+            senderName: mem.name,
+            pfp: mem.pfp || CONY_PFP
+          };
+        }
+      }
+      return {
+        sender: 'partner',
+        memberId: null,
+        senderName: chat.name,
+        pfp: chat.pfp || CONY_PFP
+      };
+    }
+
+    function openGroupMemberQuickPicker(onSelectMember) {
+      const chat = getActiveChat();
+      const popover = $('group-sender-popover');
+      const list = $('group-popover-list');
+
+      if (!chat.isGroup || !Array.isArray(chat.members) || chat.members.length === 0) {
+        onSelectMember(null);
+        return;
+      }
+
+      list.innerHTML = chat.members.map((m) => `
+        <button data-pick-grp-mem="${m.id}" type="button" class="w-full p-2 rounded-xl hover:bg-pink-500/15 flex items-center space-x-2.5 text-left active:scale-95 transition-transform">
+          <img src="${m.pfp || CONY_PFP}" class="w-7 h-7 rounded-full object-cover shrink-0" alt="" />
+          <span class="text-xs font-semibold truncate">${escapeHtml(m.name)}</span>
+        </button>
+      `).join('');
+
+      popover.classList.remove('hidden');
+
+      list.querySelectorAll('[data-pick-grp-mem]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const memId = btn.dataset.pickGrpMem;
+          state.activeGroupMemberId = memId;
+          popover.classList.add('hidden');
+          onSelectMember(memId);
+        });
+      });
+    }
+
+    function sendTextMessage(asSender = 'me', overrideMemberId = null) {
+      const input = $('chat-text-input');
+      const rawText = input.value.trim();
+      if (!rawText) return;
+
+      const chat = getActiveChat();
+      let replySnapshot = null;
+      if (state.replyingToMsgId) {
+        const target = chat.messages.find((m) => m.id === state.replyingToMsgId);
+        if (target) {
+          const targetMem = target.memberId ? getGroupMemberById(chat, target.memberId) : null;
+          replySnapshot = {
+            senderName: target.sender === 'me' ? state.myProfile.name : (target.senderName || chat.name),
+            pfp: target.sender === 'me' ? state.myProfile.pfp : ((targetMem && targetMem.pfp) || chat.pfp || CONY_PFP),
+            text: target.text || (target.type === 'sticker' ? '[Sticker]' : `[${target.type}]`)
+          };
+        }
+      }
+
+      const incomingMeta = asSender === 'partner'
+        ? resolveIncomingSenderMeta(chat, overrideMemberId)
+        : { sender: 'me', memberId: null, senderName: state.myProfile.name };
+
+      const defaultStatus = chat.isGroup
+        ? `Read ${Math.max(1, (chat.members || []).length)}`
+        : 'Read';
+
+      const newMsg = {
+        id: 'msg-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        type: 'text',
+        sender: asSender,
+        memberId: incomingMeta.memberId,
+        senderName: incomingMeta.senderName,
+        text: rawText,
+        time: state.statusBar.time,
+        status: defaultStatus,
+        starred: false,
+        replyTo: replySnapshot
+      };
+
+      chat.messages.push(newMsg);
+      chat.preview = asSender === 'partner' && chat.isGroup ? `${incomingMeta.senderName}: ${rawText}` : rawText;
+      chat.lastTime = state.statusBar.time;
+
+      input.value = '';
+      state.replyingToMsgId = null;
+      $('reply-preview-bar').classList.add('hidden');
+      updateSendMicToggle();
+
+      renderMessages();
+      renderChatsList();
+      scrollRoomToBottom();
+      persistState();
+    }
+
+    function handleIncomingSendTrigger() {
+      const chat = getActiveChat();
+      if (chat.isGroup && Array.isArray(chat.members) && chat.members.length > 0) {
+        openGroupMemberQuickPicker((chosenMemId) => {
+          sendTextMessage('partner', chosenMemId);
+        });
+      } else {
+        sendTextMessage('partner');
+      }
+    }
+
+    function bindTapOrHold(el, onTap, onHold, holdMs = 420) {
+      let timer = null;
+      let didHold = false;
+      let pointerDown = false;
+
+      const startPress = (e) => {
+        if (e.type === 'mousedown' && e.button !== 0) return;
+        pointerDown = true;
+        didHold = false;
+        el.classList.add('holding-active');
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          if (!pointerDown) return;
+          didHold = true;
+          el.classList.remove('holding-active');
+          if (typeof onHold === 'function') onHold();
+        }, holdMs);
+      };
+
+      const endPress = (e) => {
+        if (!pointerDown) return;
+        pointerDown = false;
+        clearTimeout(timer);
+        el.classList.remove('holding-active');
+        if (!didHold) {
+          e.preventDefault();
+          if (typeof onTap === 'function') onTap();
+        }
+      };
+
+      const cancelPress = () => {
+        pointerDown = false;
+        clearTimeout(timer);
+        el.classList.remove('holding-active');
+      };
+
+      el.addEventListener('pointerdown', startPress);
+      el.addEventListener('pointerup', endPress);
+      el.addEventListener('pointercancel', cancelPress);
+      el.addEventListener('pointerleave', cancelPress);
+    }
+
+    function updateSendMicToggle() {
+      const hasText = $('chat-text-input').value.trim().length > 0;
+      $('btn-send-message').classList.toggle('hidden', !hasText);
+      $('btn-mic-vn').classList.toggle('hidden', hasText);
+    }
+
+    // =======================================================================
+    // 7. STICKERS, STARRED MESSAGES, VN, LOCATION, UNSENT & DATE
+    // =======================================================================
+    function renderStickerDrawer() {
+      const grid = $('sticker-grid');
+      const all = getAllStickers();
+      grid.innerHTML = '';
+
+      all.forEach((st) => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.oncontextmenu = () => false;
+        tile.title = 'Tap = Me | Hold = Partner';
+        tile.className = 'hold-target p-2 rounded-2xl bg-white/80 hover:bg-white flex flex-col items-center justify-center border border-pink-200/70 min-h-[76px]';
+
+        if (st.type === 'img' && st.src) {
+          tile.innerHTML = `
+            <img src="${st.src}" alt="${escapeHtml(st.label)}" class="w-12 h-12 object-contain pointer-events-none" />
+            <span class="text-[10px] font-medium mt-0.5 truncate w-full text-center text-[#1C1917] pointer-events-none">${escapeHtml(st.label)}</span>
+          `;
+        } else {
+          tile.innerHTML = `
+            <span class="text-2xl leading-none pointer-events-none">${escapeHtml(st.emoji || '🩷')}</span>
+            <span class="text-[10px] font-medium mt-1 truncate w-full text-center text-[#1C1917] pointer-events-none">${escapeHtml(st.caption || st.label || 'Sticker')}</span>
+          `;
+        }
+
+        const dispatchSticker = (senderRole, memberId = null) => {
+          const chat = getActiveChat();
+          const meta = senderRole === 'partner'
+            ? resolveIncomingSenderMeta(chat, memberId)
+            : { sender: 'me', memberId: null, senderName: state.myProfile.name };
+          chat.messages.push({
+            id: 'st-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            type: 'sticker',
+            sender: senderRole,
+            memberId: meta.memberId,
+            senderName: meta.senderName,
+            stickerId: st.id,
+            src: st.src || null,
+            emoji: st.emoji || null,
+            caption: st.caption || null,
+            label: st.label || 'Sticker',
+            time: state.statusBar.time,
+            status: 'Read',
+            starred: false
+          });
+          chat.preview = 'Sent a sticker';
+          chat.lastTime = state.statusBar.time;
+          $('sticker-drawer').classList.add('hidden');
+          renderMessages();
+          renderChatsList();
+          scrollRoomToBottom();
+          persistState();
+        };
+
+        bindTapOrHold(
+          tile,
+          () => dispatchSticker('me'),
+          () => {
+            const chat = getActiveChat();
+            if (chat.isGroup && chat.members.length > 0) {
+              openGroupMemberQuickPicker((memId) => dispatchSticker('partner', memId));
+            } else {
+              dispatchSticker('partner');
+            }
+          },
+          420
+        );
+        grid.appendChild(tile);
+      });
+    }
+
+    function openAddCustomStickerModal() {
+      openModal('Create Custom Sticker', `
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1 opacity-75">Option A: Upload Image Sticker</label>
+            <button id="cst-upload-img-btn" type="button" class="w-full py-2.5 rounded-xl border border-dashed border-pink-400 text-pink-500 font-semibold text-xs active:scale-95">+ Choose Image from Gallery</button>
+          </div>
+          <div class="text-center text-[11px] opacity-50 uppercase font-bold">— OR —</div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 opacity-75">Option B: Emoji + Caption Sticker</label>
+            <input id="cst-emoji" type="text" value="🥹" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent text-lg mb-2" />
+            <input id="cst-caption" type="text" placeholder="e.g. kangen bgt" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+          </div>
+          <button id="cst-save-btn" type="button" class="w-full py-2.5 rounded-xl bg-pink-500 text-white font-semibold active:scale-95">Save Custom Sticker</button>
+        </div>
+      `);
+
+      $('cst-upload-img-btn').addEventListener('click', () => {
+        const inp = $('sticker-file-input');
+        inp.onchange = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            const compressed = await compressImageDataUrl(ev.target.result, 240, 0.82);
+            state.customStickers.push({
+              id: 'cst-img-' + Date.now(),
+              label: 'Custom',
+              type: 'img',
+              src: compressed
+            });
+            renderStickerDrawer();
+            persistState();
+            closeModal();
+          };
+          reader.readAsDataURL(file);
+        };
+        inp.click();
+      });
+
+      $('cst-save-btn').addEventListener('click', () => {
+        const emoji = ($('cst-emoji').value || '🩷').trim();
+        const caption = ($('cst-caption').value || 'Custom').trim();
+        state.customStickers.push({
+          id: 'cst-' + Date.now(),
+          label: caption,
+          type: 'badge',
+          emoji,
+          caption
+        });
+        renderStickerDrawer();
+        persistState();
+        closeModal();
+      });
+    }
+
+    function openStarredMessagesModal() {
+      const chat = getActiveChat();
+      const starred = chat.messages.filter((m) => m.starred && !['date', 'unsent'].includes(m.type));
+
+      openModal(`★ Starred Messages (${starred.length})`, `
+        <div class="space-y-2 max-h-72 overflow-y-auto">
+          ${starred.length ? starred.map((m) => {
+            const who = m.sender === 'me' ? state.myProfile.name : (m.senderName || chat.name);
+            const body = m.text || (m.type === 'sticker' ? `[Sticker: ${m.label || 'Sticker'}]` : (m.type === 'vn' ? `[Voice Note ${m.duration || ''}]` : `[${m.type}]`));
+            return `
+              <div class="p-3 rounded-2xl bg-current/5 border border-current/10 space-y-1">
+                <div class="flex items-center justify-between text-[11px] opacity-70">
+                  <span class="font-semibold text-amber-500">★ ${escapeHtml(who)}</span>
+                  <span>${escapeHtml(m.time || '')}</span>
+                </div>
+                <div class="text-sm">${escapeHtml(body)}</div>
+              </div>
+            `;
+          }).join('') : '<div class="text-xs opacity-65 py-4 text-center">No starred messages yet. Tap any chat bubble to star it.</div>'}
+        </div>
+        <button id="btn-toggle-starred-room-filter" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 text-white font-semibold active:scale-95">
+          ${state.starredOnlyFilter ? 'Show All Messages in Room' : 'Filter Starred Messages in Room'}
+        </button>
+      `);
+
+      $('btn-toggle-starred-room-filter').addEventListener('click', () => {
+        state.starredOnlyFilter = !state.starredOnlyFilter;
+        $('starred-filter-bar').classList.toggle('hidden', !state.starredOnlyFilter);
+        renderMessages();
+        closeModal();
+      });
+    }
+
+    function openVnDurationModal(senderRole = 'me', overrideMemberId = null) {
+      openModal(senderRole === 'me' ? 'Send Voice Note (Me)' : 'Send Voice Note (Incoming)', `
+        <div>
+          <label class="block text-xs font-semibold mb-1 opacity-75">Duration (seconds or m:ss)</label>
+          <input id="vn-sec-input" type="text" value="0:14" placeholder="e.g. 14 or 0:14 or 1:05" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+        </div>
+        <button id="vn-send-confirm" type="button" class="w-full py-2.5 rounded-xl bg-pink-500 text-white font-semibold active:scale-95">Send Voice Note</button>
+      `);
+
+      $('vn-send-confirm').addEventListener('click', () => {
+        let raw = ($('vn-sec-input').value || '0:12').trim();
+        if (/^\d+$/.test(raw)) {
+          const totalSec = Math.max(1, parseInt(raw, 10));
+          const mins = Math.floor(totalSec / 60);
+          const secs = totalSec % 60;
+          raw = `${mins}:${String(secs).padStart(2, '0')}`;
+        }
+        const chat = getActiveChat();
+        const meta = senderRole === 'partner'
+          ? resolveIncomingSenderMeta(chat, overrideMemberId)
+          : { sender: 'me', memberId: null, senderName: state.myProfile.name };
+        chat.messages.push({
+          id: 'vn-' + Date.now(),
+          type: 'vn',
+          sender: senderRole,
+          memberId: meta.memberId,
+          senderName: meta.senderName,
+          duration: raw,
+          time: state.statusBar.time,
+          status: 'Read',
+          starred: false
+        });
+        chat.preview = `Voice message (${raw})`;
+        chat.lastTime = state.statusBar.time;
+        renderMessages();
+        renderChatsList();
+        scrollRoomToBottom();
+        persistState();
+        closeModal();
+      });
+    }
+
+    function openLocationModal(senderRole = 'me', overrideMemberId = null) {
+      openModal(senderRole === 'me' ? 'Send Location (Me)' : 'Send Location (Incoming)', `
+        <div>
+          <label class="block text-xs font-semibold mb-1 opacity-75">Place Name</label>
+          <input id="loc-place" type="text" value="Kopi Eskalasi, Bandung" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 opacity-75">Address / Note</label>
+          <input id="loc-addr" type="text" value="Jl. Ciumbuleuit No. 42, Bandung" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+        </div>
+        <button id="loc-send-btn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 text-white font-semibold active:scale-95">Send Location</button>
+      `);
+
+      $('loc-send-btn').addEventListener('click', () => {
+        const placeName = ($('loc-place').value || 'Shared Location').trim();
+        const address = ($('loc-addr').value || '').trim();
+        const chat = getActiveChat();
+        const meta = senderRole === 'partner'
+          ? resolveIncomingSenderMeta(chat, overrideMemberId)
+          : { sender: 'me', memberId: null, senderName: state.myProfile.name };
+        chat.messages.push({
+          id: 'loc-' + Date.now(),
+          type: 'location',
+          sender: senderRole,
+          memberId: meta.memberId,
+          senderName: meta.senderName,
+          placeName,
+          address,
+          time: state.statusBar.time,
+          status: 'Read',
+          starred: false
+        });
+        chat.preview = `📍 ${placeName}`;
+        chat.lastTime = state.statusBar.time;
+        $('attachment-drawer').classList.add('hidden');
+        renderMessages();
+        renderChatsList();
+        scrollRoomToBottom();
+        persistState();
+        closeModal();
+      });
+    }
+
+    function triggerUnsentNotification(senderRole = 'me', overrideMemberId = null) {
+      const chat = getActiveChat();
+      const meta = senderRole === 'partner'
+        ? resolveIncomingSenderMeta(chat, overrideMemberId)
+        : { sender: 'me', memberId: null, senderName: state.myProfile.name };
+      chat.messages.push({
+        id: 'uns-' + Date.now(),
+        type: 'unsent',
+        sender: senderRole,
+        memberId: meta.memberId,
+        senderName: meta.senderName,
+        time: state.statusBar.time
+      });
+      chat.preview = senderRole === 'me' ? 'You unsent a message.' : `${meta.senderName} unsent a message.`;
+      chat.lastTime = state.statusBar.time;
+
+      $('attachment-drawer').classList.add('hidden');
+      renderMessages();
+      renderChatsList();
+      scrollRoomToBottom();
+      persistState();
+
+      const banner = $('unsent-banner');
+      banner.textContent = senderRole === 'me' ? 'You unsent a message.' : `${meta.senderName} unsent a message.`;
+      banner.classList.remove('hidden');
+      clearTimeout(window.__unsentTimer);
+      window.__unsentTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2400);
+    }
+
+    function openDateDividerModal() {
+      openModal('Set / Insert Date Divider', `
+        <div>
+          <label class="block text-xs font-semibold mb-1 opacity-75">Date Label</label>
+          <input id="date-label-input" type="text" value="Today" placeholder="Today, Yesterday, Tue, Dec 15" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-quick-date="Today" class="quick-dt px-2.5 py-1 rounded-lg bg-current/10 text-xs">Today</button>
+          <button type="button" data-quick-date="Yesterday" class="quick-dt px-2.5 py-1 rounded-lg bg-current/10 text-xs">Yesterday</button>
+          <button type="button" data-quick-date="Tue, Dec 15" class="quick-dt px-2.5 py-1 rounded-lg bg-current/10 text-xs">Tue, Dec 15</button>
+        </div>
+        <button id="date-insert-btn" type="button" class="w-full py-2.5 rounded-xl bg-pink-500 text-white font-semibold active:scale-95">Insert Date</button>
+      `);
+
+      document.querySelectorAll('.quick-dt').forEach((b) => {
+        b.addEventListener('click', () => {
+          $('date-label-input').value = b.dataset.quickDate;
+        });
+      });
+
+      $('date-insert-btn').addEventListener('click', () => {
+        const label = ($('date-label-input').value || 'Today').trim();
+        const chat = getActiveChat();
+        chat.messages.push({
+          id: 'dt-' + Date.now(),
+          type: 'date',
+          label
+        });
+        $('attachment-drawer').classList.add('hidden');
+        renderMessages();
+        scrollRoomToBottom();
+        persistState();
+        closeModal();
+      });
+    }
+
+    // =======================================================================
+    // 8. TAP MESSAGE TO REPLY, STAR, UNSENT, TOGGLE READ/DELIVERED, EDIT
+    // =======================================================================
+    function openMessageContextModal(msgId) {
+      const chat = getActiveChat();
+      const msg = chat.messages.find((m) => m.id === msgId);
+      if (!msg) return;
+
+      if (msg.type === 'date') {
+        openModal('Edit Date Divider', `
+          <input id="ctx-date-val" type="text" value="${escapeHtml(msg.label || 'Today')}" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+          <div class="flex space-x-2">
+            <button id="ctx-date-save" type="button" class="flex-1 py-2.5 rounded-xl bg-pink-500 text-white font-semibold">Save</button>
+            <button id="ctx-date-del" type="button" class="px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-500 font-semibold">Delete</button>
+          </div>
+        `);
+        $('ctx-date-save').addEventListener('click', () => {
+          msg.label = ($('ctx-date-val').value || 'Today').trim();
+          renderMessages();
+          persistState();
+          closeModal();
+        });
+        $('ctx-date-del').addEventListener('click', () => {
+          chat.messages = chat.messages.filter((m) => m.id !== msg.id);
+          renderMessages();
+          persistState();
+          closeModal();
+        });
+        return;
+      }
+
+      const canStar = msg.type !== 'unsent';
+
+      openModal('Message Options', `
+        ${msg.type === 'text' ? `
+          <div>
+            <label class="block text-xs font-semibold mb-1 opacity-75">Edit Message Text</label>
+            <input id="ctx-text" type="text" value="${escapeHtml(msg.text || '')}" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+          </div>
+        ` : ''}
+        ${msg.type === 'vn' ? `
+          <div>
+            <label class="block text-xs font-semibold mb-1 opacity-75">Edit VN Duration</label>
+            <input id="ctx-vn-dur" type="text" value="${escapeHtml(msg.duration || '0:12')}" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+          </div>
+        ` : ''}
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold mb-1 opacity-75">Timestamp</label>
+            <input id="ctx-time" type="text" value="${escapeHtml(msg.time || '')}" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 opacity-75">Read Status</label>
+            <input id="ctx-status" type="text" list="read-status-presets" value="${escapeHtml(msg.status || '')}" placeholder="Read / Delivered" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+            <datalist id="read-status-presets">
+              <option value="Read"></option>
+              <option value="Delivered"></option>
+              <option value="Read 2"></option>
+              <option value="Read 3"></option>
+            </datalist>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="ctx-reply" type="button" class="py-2 rounded-xl bg-pink-500/15 text-pink-500 font-semibold">↩ Reply</button>
+          ${canStar ? `<button id="ctx-star" type="button" class="py-2 rounded-xl bg-amber-500/15 text-amber-500 font-semibold">${msg.starred ? '★ Unstar' : '☆ Star'}</button>` : '<div></div>'}
+          <button id="ctx-unsent" type="button" class="py-2 rounded-xl bg-current/10 font-semibold">Unsent</button>
+          <button id="ctx-delete" type="button" class="py-2 rounded-xl bg-rose-500/15 text-rose-500 font-semibold">Delete</button>
+        </div>
+        <button id="ctx-save" type="button" class="w-full py-2.5 rounded-xl bg-pink-500 text-white font-semibold active:scale-95">Save Changes</button>
+      `);
+
+      $('ctx-reply').addEventListener('click', () => {
+        state.replyingToMsgId = msg.id;
+        const senderLabel = msg.sender === 'me' ? state.myProfile.name : (msg.senderName || chat.name);
+        $('reply-preview-sender').textContent = `Replying to ${senderLabel}`;
+        $('reply-preview-text').textContent = msg.text || (msg.type === 'sticker' ? '[Sticker]' : `[${msg.type}]`);
+        $('reply-preview-bar').classList.remove('hidden');
+        closeModal();
+        $('chat-text-input').focus();
+      });
+
+      const starBtn = $('ctx-star');
+      if (starBtn) {
+        starBtn.addEventListener('click', () => {
+          msg.starred = !msg.starred;
+          renderMessages();
+          persistState();
+          closeModal();
+        });
+      }
+
+      $('ctx-unsent').addEventListener('click', () => {
+        msg.type = 'unsent';
+        delete msg.text;
+        delete msg.replyTo;
+        renderMessages();
+        persistState();
+        closeModal();
+      });
+
+      $('ctx-delete').addEventListener('click', () => {
+        chat.messages = chat.messages.filter((m) => m.id !== msg.id);
+        renderMessages();
+        persistState();
+        closeModal();
+      });
+
+      $('ctx-save').addEventListener('click', () => {
+        if ($('ctx-text')) msg.text = $('ctx-text').value;
+        if ($('ctx-vn-dur')) msg.duration = $('ctx-vn-dur').value.trim() || '0:12';
+        msg.time = $('ctx-time').value.trim();
+        msg.status = $('ctx-status').value.trim();
+        renderMessages();
+        persistState();
+        closeModal();
+      });
+    }
+
+    // =======================================================================
+    // 9. EDIT PROFILE, GROUP CHAT & MEMBER MANAGEMENT
+    // =======================================================================
+    function openEditChatProfileModal(chatId) {
+      const chat = state.chats.find((c) => c.id === chatId) || getActiveChat();
+
+      if (chat.isGroup) {
+        openGroupManagerModal(chat.id);
+        return;
+      }
+
+      openModal('Edit Chat Contact', `
+        <div class="flex flex-col items-center space-y-2">
+          <img id="edit-pfp-img" src="${chat.pfp}" alt="pfp" class="w-20 h-20 rounded-full object-cover border border-current/20" />
+          <div class="flex space-x-2">
+            <button id="edit-pfp-upload" type="button" class="px-3 py-1.5 rounded-full bg-pink-500 text-white text-xs font-semibold">Upload Photo</button>
+            <button id="edit-pfp-cony" type="button" class="px-3 py-1.5 rounded-full bg-current/10 text-xs font-semibold">Cony PFP</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 opacity-75">Username</label>
+          <input id="edit-chat-name" type="text" value="${escapeHtml(chat.name)}" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 opacity-75">Chat List Preview</label>
+          <input id="edit-chat-preview" type="text" value="${escapeHtml(chat.preview || '')}" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+        </div>
+        <div class="flex space-x-2 pt-1">
+          <button id="edit-chat-save" type="button" class="flex-1 py-2.5 rounded-xl bg-pink-500 text-white font-semibold">Save</button>
+          <button id="edit-chat-delete" type="button" class="px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-500 font-semibold">Delete</button>
+        </div>
+      `);
+
+      $('edit-pfp-upload').addEventListener('click', () => {
+        const inp = $('pfp-file-input');
+        inp.onchange = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            const compressed = await compressImageDataUrl(ev.target.result, 320, 0.82);
+            chat.pfp = compressed;
+            chat.customPfp = true;
+            $('edit-pfp-img').src = chat.pfp;
+            persistState();
+          };
+          reader.readAsDataURL(file);
+        };
+        inp.click();
+      });
+
+      $('edit-pfp-cony').addEventListener('click', () => {
+        chat.pfp = CONY_PFP;
+        chat.customPfp = false;
+        $('edit-pfp-img').src = chat.pfp;
+        persistState();
+      });
+
+      $('edit-chat-save').addEventListener('click', () => {
+        chat.name = ($('edit-chat-name').value || 'Contact').trim();
+        chat.preview = $('edit-chat-preview').value;
+        updateRoomHeader();
+        renderChatsList();
+        renderMessages();
+        persistState();
+        closeModal();
+      });
+
+      $('edit-chat-delete').addEventListener('click', () => {
+        if (state.chats.length <= 1) return;
+        state.chats = state.chats.filter((c) => c.id !== chat.id);
+        state.activeChatId = state.chats[0].id;
+        showScreen('chats-list');
+        renderChatsList();
+        persistState();
+        closeModal();
+      });
+    }
+
+    function openGroupManagerModal(chatId) {
+      const chat = state.chats.find((c) => c.id === chatId) || getActiveChat();
+      if (!Array.isArray(chat.members)) chat.members = [];
+
+      const renderMemberRows = () => {
+        const listEl = $('grp-members-list');
+        if (!listEl) return;
+        listEl.innerHTML = chat.members.map((m) => {
+          const isSelectedSender = state.activeGroupMemberId === m.id;
+          return `
+            <div class="flex items-center justify-between p-2 rounded-xl bg-current/5 border ${isSelectedSender ? 'border-pink-500' : 'border-current/10'}">
+              <div class="flex items-center space-x-2.5 flex-1 min-w-0">
+                <button data-mem-pfp="${m.id}" type="button" title="Change member PFP" class="relative shrink-0 active:scale-90">
+                  <img src="${m.pfp || CONY_PFP}" class="w-9 h-9 rounded-full object-cover border border-current/15" alt="" />
+                </button>
+                <button data-select-sender="${m.id}" type="button" class="flex-1 min-w-0 text-left">
+                  <div class="text-xs font-bold truncate">${escapeHtml(m.name)}</div>
+                  <div class="text-[10px] opacity-65">${isSelectedSender ? 'Default incoming sender' : 'Tap avatar to change PFP'}</div>
+                </button>
+              </div>
+              <button data-remove-mem="${m.id}" type="button" class="px-2 py-1 text-xs text-rose-500 font-semibold">✕</button>
+            </div>
+          `;
+        }).join('') || '<div class="text-xs opacity-60">No members added yet.</div>';
+
+        listEl.querySelectorAll('[data-mem-pfp]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mem = chat.members.find((item) => item.id === btn.dataset.memPfp);
+            if (!mem) return;
+            const inp = $('pfp-file-input');
+            inp.onchange = (e) => {
+              const file = e.target.files && e.target.files[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = async (ev) => {
+                mem.pfp = await compressImageDataUrl(ev.target.result, 240, 0.8);
+                renderMemberRows();
+                renderMessages();
+                persistState();
+              };
+              reader.readAsDataURL(file);
+            };
+            inp.click();
+          });
+        });
+
+        listEl.querySelectorAll('[data-select-sender]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeGroupMemberId = btn.dataset.selectSender;
+            renderMemberRows();
+            persistState();
+          });
+        });
+
+        listEl.querySelectorAll('[data-remove-mem]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            chat.members = chat.members.filter((item) => item.id !== btn.dataset.removeMem);
+            if (state.activeGroupMemberId === btn.dataset.removeMem) {
+              state.activeGroupMemberId = chat.members[0] ? chat.members[0].id : null;
+            }
+            updateRoomHeader();
+            renderMemberRows();
+            persistState();
+          });
+        });
+      };
+
+      openModal('Group Chat & Members', `
+        <div class="flex items-center space-x-3">
+          <img id="grp-pfp-preview" src="${chat.pfp || GROUP_PFP}" class="w-14 h-14 rounded-full object-cover border border-current/20" alt="" />
+          <div class="flex-1 space-y-1.5">
+            <input id="grp-name-input" type="text" value="${escapeHtml(chat.name)}" class="w-full px-3 py-1.5 rounded-xl border border-current/20 bg-transparent text-sm font-semibold" />
+            <button id="grp-pfp-btn" type="button" class="px-3 py-1 rounded-full bg-current/10 text-xs font-semibold">Change Group Photo</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold opacity-75">Add Member</label>
+          <div class="flex space-x-2">
+            <input id="grp-new-mem-name" type="text" placeholder="Member name (e.g. Jay)" class="flex-1 px-3 py-1.5 rounded-xl border border-current/20 bg-transparent text-xs" />
+            <button id="grp-add-mem-btn" type="button" class="px-3 py-1.5 rounded-xl bg-pink-500 text-white text-xs font-semibold">+ Add</button>
+          </div>
+        </div>
+
+        <div id="grp-members-list" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+
+        <div class="flex space-x-2">
+          <button id="grp-save-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-pink-500 text-white font-semibold active:scale-95">Save Group</button>
+          <button id="grp-delete-btn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-500 font-semibold">Delete</button>
+        </div>
+      `);
+
+      renderMemberRows();
+
+      $('grp-pfp-btn').addEventListener('click', () => {
+        const inp = $('pfp-file-input');
+        inp.onchange = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            const compressed = await compressImageDataUrl(ev.target.result, 320, 0.82);
+            chat.pfp = compressed;
+            chat.customPfp = true;
+            $('grp-pfp-preview').src = chat.pfp;
+            persistState();
+          };
+          reader.readAsDataURL(file);
+        };
+        inp.click();
+      });
+
+      $('grp-add-mem-btn').addEventListener('click', () => {
+        const nameVal = ($('grp-new-mem-name').value || '').trim();
+        if (!nameVal) return;
+        const newMem = {
+          id: 'mem-' + Date.now() + '-' + Math.floor(Math.random() * 100),
+          name: nameVal,
+          pfp: CONY_PFP
+        };
+        chat.members.push(newMem);
+        state.activeGroupMemberId = newMem.id;
+        $('grp-new-mem-name').value = '';
+        updateRoomHeader();
+        renderMemberRows();
+        persistState();
+      });
+
+      $('grp-save-btn').addEventListener('click', () => {
+        chat.name = ($('grp-name-input').value || 'AU Group').trim();
+        updateRoomHeader();
+        renderChatsList();
+        renderMessages();
+        persistState();
+        closeModal();
+      });
+
+      $('grp-delete-btn').addEventListener('click', () => {
+        if (state.chats.length <= 1) return;
+        state.chats = state.chats.filter((c) => c.id !== chat.id);
+        state.activeChatId = state.chats[0].id;
+        showScreen('chats-list');
+        renderChatsList();
+        persistState();
+        closeModal();
+      });
+    }
+
+    function openCreateChatModal(defaultGroup = false) {
+      openModal(defaultGroup ? 'Create Group Chat' : 'New Chat', `
+        <div>
+          <label class="block text-xs font-semibold mb-1 opacity-75">Chat Type</label>
+          <select id="new-chat-type" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent">
+            <option value="personal" ${!defaultGroup ? 'selected' : ''}>Personal Chat</option>
+            <option value="group" ${defaultGroup ? 'selected' : ''}>Group Chat</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 opacity-75">Name</label>
+          <input id="new-chat-name" type="text" placeholder="${defaultGroup ? 'e.g. Geng Kampus AU' : 'e.g. sunghoon'}" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+        </div>
+        <div id="new-group-members-box" class="${defaultGroup ? '' : 'hidden'}">
+          <label class="block text-xs font-semibold mb-1 opacity-75">Initial Members (comma separated)</label>
+          <input id="new-group-members" type="text" placeholder="e.g. Jake, Sunoo, Ni-ki" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+        </div>
+        <button id="create-chat-confirm" type="button" class="w-full py-2.5 rounded-xl bg-pink-500 text-white font-semibold active:scale-95">Create & Open</button>
+      `);
+
+      $('new-chat-type').addEventListener('change', (e) => {
+        $('new-group-members-box').classList.toggle('hidden', e.target.value !== 'group');
+      });
+
+      $('create-chat-confirm').addEventListener('click', () => {
+        const isGroup = $('new-chat-type').value === 'group';
+        const name = ($('new-chat-name').value || (isGroup ? 'AU Group' : 'New Contact')).trim();
+        const members = isGroup
+          ? ($('new-group-members').value || 'Member 1, Member 2')
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean)
+              .map((mName, idx) => ({
+                id: 'mem-' + Date.now() + '-' + idx,
+                name: mName,
+                pfp: CONY_PFP
+              }))
+          : [];
+
+        const newChat = {
+          id: 'chat-' + Date.now(),
+          isGroup,
+          name,
+          pfp: isGroup ? GROUP_PFP : CONY_PFP,
+          customPfp: isGroup,
+          preview: isGroup ? `Group "${name}" created` : '',
+          lastTime: state.statusBar.time,
+          members,
+          messages: []
+        };
+
+        state.chats.unshift(newChat);
+        if (isGroup && members.length > 0) {
+          state.activeGroupMemberId = members[0].id;
+        }
+        state.activeTab = 'chats';
+        renderChatsList();
+        persistState();
+        closeModal();
+        openChatRoom(newChat.id);
+      });
+    }
+
+    function openEditMyProfileModal() {
+      openModal('Edit My Profile', `
+        <div class="flex flex-col items-center space-y-2">
+          <img id="my-prof-pfp-img" src="${state.myProfile.pfp}" alt="pfp" class="w-16 h-16 rounded-full object-cover border border-current/20" />
+          <button id="my-prof-pfp-btn" type="button" class="px-3 py-1 rounded-full bg-current/10 text-xs font-semibold">Upload My Photo</button>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 opacity-75">Your Name</label>
+          <input id="my-prof-name" type="text" value="${escapeHtml(state.myProfile.name)}" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 opacity-75">Status Message</label>
+          <input id="my-prof-status" type="text" value="${escapeHtml(state.myProfile.status)}" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+        </div>
+        <button id="my-prof-save" type="button" class="w-full py-2.5 rounded-xl bg-pink-500 text-white font-semibold active:scale-95">Save Profile</button>
+      `);
+
+      $('my-prof-pfp-btn').addEventListener('click', () => {
+        const inp = $('pfp-file-input');
+        inp.onchange = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            state.myProfile.pfp = await compressImageDataUrl(ev.target.result, 240, 0.8);
+            $('my-prof-pfp-img').src = state.myProfile.pfp;
+            persistState();
+          };
+          reader.readAsDataURL(file);
+        };
+        inp.click();
+      });
+
+      $('my-prof-save').addEventListener('click', () => {
+        state.myProfile.name = ($('my-prof-name').value || 'You').trim();
+        state.myProfile.status = ($('my-prof-status').value || '').trim();
+        renderSecondaryTab();
+        persistState();
+        closeModal();
+      });
+    }
+
+    function openStatusBarModal() {
+      openModal('Edit Status Bar', `
+        <div>
+          <label class="block text-xs font-semibold mb-1 opacity-75">Clock Time</label>
+          <input id="sb-input-time" type="text" value="${escapeHtml(state.statusBar.time)}" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 opacity-75">Battery %</label>
+          <input id="sb-input-bat" type="text" value="${escapeHtml(state.statusBar.battery)}" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+        </div>
+        <label class="flex items-center space-x-2 text-sm cursor-pointer">
+          <input id="sb-input-air" type="checkbox" ${state.statusBar.airplane ? 'checked' : ''} class="rounded" />
+          <span>Airplane Mode Icon</span>
+        </label>
+        <button id="sb-save-btn" type="button" class="w-full py-2.5 rounded-xl bg-pink-500 text-white font-semibold active:scale-95">Update Status Bar</button>
+      `);
+
+      $('sb-save-btn').addEventListener('click', () => {
+        state.statusBar.time = ($('sb-input-time').value || '03.27').trim();
+        state.statusBar.battery = ($('sb-input-bat').value || '59').trim();
+        state.statusBar.airplane = $('sb-input-air').checked;
+        syncStatusBarUI();
+        persistState();
+        closeModal();
+      });
+    }
+
+    function openOptionsModal() {
+      const chat = getActiveChat();
+      const starredCount = state.activeScreen === 'chat-room'
+        ? (chat.messages || []).filter((m) => m.starred && !['date', 'unsent'].includes(m.type)).length
+        : 0;
+      const kbSize = (PermanentStorage.lastBytes / 1024).toFixed(1);
+
+      openModal('LINE Options & Theme', `
+        <div class="px-3 py-2 rounded-xl bg-current/5 flex items-center justify-between text-xs">
+          <div>
+            <div class="font-semibold">${escapeHtml(PermanentStorage.lastStatus)}</div>
+            <div class="opacity-65">${state.chats.length} rooms • ${kbSize} KB stored</div>
+          </div>
+          <button id="opt-save-now" type="button" class="px-2.5 py-1 rounded-lg bg-pink-500 text-white font-semibold active:scale-95">Save Now</button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-semibold opacity-60 uppercase">Theme</div>
+          <button data-pick-theme="cony" type="button" class="w-full p-2.5 rounded-xl border flex items-center justify-between ${state.theme === 'cony' ? 'border-pink-500 bg-pink-500/10' : 'border-current/15'}">
+            <span class="flex items-center space-x-2"><span class="w-4 h-4 rounded-full bg-[#F7CBD6] border border-pink-400"></span><span>Cony Soft Pink</span></span>
+            ${state.theme === 'cony' ? '<span class="text-pink-500 font-bold">✓</span>' : ''}
+          </button>
+          <button data-pick-theme="dark" type="button" class="w-full p-2.5 rounded-xl border flex items-center justify-between ${state.theme === 'dark' ? 'border-pink-500 bg-pink-500/10' : 'border-current/15'}">
+            <span class="flex items-center space-x-2"><span class="w-4 h-4 rounded-full bg-[#111113] border border-neutral-500"></span><span>Dark Mode</span></span>
+            ${state.theme === 'dark' ? '<span class="text-pink-500 font-bold">✓</span>' : ''}
+          </button>
+          <button data-pick-theme="classic" type="button" class="w-full p-2.5 rounded-xl border flex items-center justify-between ${state.theme === 'classic' ? 'border-pink-500 bg-pink-500/10' : 'border-current/15'}">
+            <span class="flex items-center space-x-2"><span class="w-4 h-4 rounded-full bg-[#8CABD9] border border-blue-400"></span><span>Classic LINE</span></span>
+            ${state.theme === 'classic' ? '<span class="text-pink-500 font-bold">✓</span>' : ''}
+          </button>
+        </div>
+
+        <div class="pt-2 border-t border-current/10 space-y-2">
+          ${state.activeScreen === 'chat-room' ? `
+            <button id="opt-starred" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-500/15 text-amber-500 font-semibold flex items-center justify-between">
+              <span>★ Starred Messages</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20">${starredCount}</span>
+            </button>
+            ${chat.isGroup ? `<button id="opt-group-mgr" type="button" class="w-full py-2.5 px-3 rounded-xl bg-pink-500/15 text-pink-500 font-semibold text-left">👥 Group Members (${(chat.members || []).length + 1})</button>` : ''}
+          ` : ''}
+          <button id="opt-new-personal" type="button" class="w-full py-2.5 rounded-xl bg-current/10 font-medium">+ New Chat</button>
+          <button id="opt-new-group" type="button" class="w-full py-2.5 rounded-xl bg-current/10 font-medium">👥 New Group Chat</button>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="opt-export-json" type="button" class="py-2 rounded-xl bg-current/10 text-xs font-semibold">Export JSON Backup</button>
+            <button id="opt-import-json" type="button" class="py-2 rounded-xl bg-current/10 text-xs font-semibold">Import JSON Backup</button>
+          </div>
+          ${state.activeScreen === 'chat-room' ? `<button id="opt-clear-room" type="button" class="w-full py-2.5 rounded-xl bg-rose-500/15 text-rose-500 font-semibold">Clear Chat Messages</button>` : ''}
+          <button id="opt-reset-data" type="button" class="w-full py-2 rounded-xl text-xs opacity-65">Reset Demo Data</button>
+        </div>
+      `);
+
+      $('opt-save-now').addEventListener('click', async () => {
+        await saveStateImmediate();
+        $('opt-save-now').textContent = 'Saved ✓';
+      });
+
+      document.querySelectorAll('[data-pick-theme]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.pickTheme;
+          applyTheme();
+          persistState();
+          closeModal();
+        });
+      });
+
+      const starredBtn = $('opt-starred');
+      if (starredBtn) {
+        starredBtn.addEventListener('click', () => {
+          closeModal();
+          openStarredMessagesModal();
+        });
+      }
+
+      const grpMgrBtn = $('opt-group-mgr');
+      if (grpMgrBtn) {
+        grpMgrBtn.addEventListener('click', () => {
+          closeModal();
+          openGroupManagerModal(chat.id);
+        });
+      }
+
+      $('opt-new-personal').addEventListener('click', () => {
+        closeModal();
+        openCreateChatModal(false);
+      });
+
+      $('opt-new-group').addEventListener('click', () => {
+        closeModal();
+        openCreateChatModal(true);
+      });
+
+      $('opt-export-json').addEventListener('click', () => {
+        const dump = JSON.stringify(buildSerializablePayload(), null, 2);
+        openModal('Export AU Backup JSON', `
+          <textarea id="json-export-area" rows="8" readonly class="w-full p-2.5 rounded-xl border border-current/20 bg-transparent text-[11px] font-mono">${escapeHtml(dump)}</textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="json-copy-btn" type="button" class="py-2.5 rounded-xl bg-pink-500 text-white font-semibold text-xs">Copy JSON</button>
+            <button id="json-download-btn" type="button" class="py-2.5 rounded-xl bg-current/10 font-semibold text-xs">Download .json</button>
+          </div>
+        `);
+        $('json-copy-btn').addEventListener('click', () => {
+          const ta = $('json-export-area');
+          ta.select();
+          try { document.execCommand('copy'); } catch (err) {}
+          $('json-copy-btn').textContent = 'Copied ✓';
+        });
+        $('json-download-btn').addEventListener('click', () => {
+          try {
+            const blob = new Blob([dump], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `line-au-backup-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+          } catch (err) {}
+        });
+      });
+
+      $('opt-import-json').addEventListener('click', () => {
+        openModal('Import AU Backup JSON', `
+          <textarea id="json-import-area" rows="7" placeholder="Paste exported JSON backup here..." class="w-full p-2.5 rounded-xl border border-current/20 bg-transparent text-[11px] font-mono"></textarea>
+          <div id="json-import-err" class="text-xs text-rose-500 hidden">Invalid JSON backup format.</div>
+          <button id="json-apply-btn" type="button" class="w-full py-2.5 rounded-xl bg-pink-500 text-white font-semibold">Restore Backup</button>
+        `);
+        $('json-apply-btn').addEventListener('click', async () => {
+          try {
+            const parsed = JSON.parse($('json-import-area').value);
+            if (!applyParsedPayload(parsed)) throw new Error('Invalid');
+            await saveStateImmediate();
+            syncStatusBarUI();
+            applyTheme();
+            closeModal();
+          } catch (err) {
+            $('json-import-err').classList.remove('hidden');
+          }
+        });
+      });
+
+      const clearRoomBtn = $('opt-clear-room');
+      if (clearRoomBtn) {
+        clearRoomBtn.addEventListener('click', () => {
+          chat.messages = [];
+          chat.preview = '';
+          renderMessages();
+          renderChatsList();
+          persistState();
+          closeModal();
+        });
+      }
+
+      $('opt-reset-data').addEventListener('click', async () => {
+        await PermanentStorage.clearAll();
+        const fresh = createDefaultState();
+        Object.assign(state, fresh);
+        await saveStateImmediate();
+        syncStatusBarUI();
+        showScreen('chats-list');
+        switchTab('chats');
+        applyTheme();
+        closeModal();
+      });
+    }
+
+    function openModal(title, bodyHtml) {
+      $('modal-title').textContent = title;
+      $('modal-body').innerHTML = bodyHtml;
+      $('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      $('modal-backdrop').classList.add('hidden');
+    }
+
+    // =======================================================================
+    // 10. FAKE CALL SCREEN & CUSTOM DURATION TIMER
+    // =======================================================================
+    let callInterval = null;
+    let callSecondsElapsed = 0;
+    let callMode = 'incoming';
+
+    function formatCallSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function stopCallTicker() {
+      if (callInterval) {
+        clearInterval(callInterval);
+        callInterval = null;
+      }
+    }
+
+    function startCallTicker() {
+      stopCallTicker();
+      $('call-status-text').textContent = formatCallSeconds(callSecondsElapsed);
+      callInterval = setInterval(() => {
+        callSecondsElapsed += 1;
+        $('call-status-text').textContent = formatCallSeconds(callSecondsElapsed);
+      }, 1000);
+    }
+
+    function openCallScreen(mode = 'incoming') {
+      const chat = getActiveChat();
+      callMode = mode;
+      $('call-avatar').src = chat.pfp || CONY_PFP;
+      $('call-partner-name').textContent = chat.name;
+      showScreen('call');
+
+      if (mode === 'active') {
+        $('call-mode-label').textContent = 'Connected';
+        $('call-ring-anim').classList.add('hidden');
+        if (!callSecondsElapsed) callSecondsElapsed = 1;
+        startCallTicker();
+      } else {
+        stopCallTicker();
+        callSecondsElapsed = 0;
+        $('call-mode-label').textContent = 'LINE Voice Call';
+        $('call-ring-anim').classList.remove('hidden');
+        $('call-status-text').textContent = 'Incoming call...';
+      }
+    }
+
+    function logCallToChatAndHistory(callStatus, durationStr = '') {
+      const chat = getActiveChat();
+      const isMissed = callStatus === 'missed';
+      chat.messages.push({
+        id: 'call-' + Date.now(),
+        type: 'call',
+        sender: 'partner',
+        callStatus,
+        duration: durationStr,
+        time: state.statusBar.time,
+        status: 'Read',
+        starred: false
+      });
+      chat.preview = isMissed ? 'Missed call' : `Voice call (${durationStr})`;
+      chat.lastTime = state.statusBar.time;
+
+      state.callLogs.unshift({
+        id: 'cl-' + Date.now(),
+        name: chat.name,
+        time: state.statusBar.time,
+        type: callStatus,
+        duration: durationStr
+      });
+
+      renderChatsList();
+      persistState();
+    }
+
+    // =======================================================================
+    // 11. CUSTOM iOS QWERTY KEYBOARD BUILDER (Theme-Aware & Non-Blocking)
+    // =======================================================================
+    function buildIosKeyboard() {
+      const r1 = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'];
+      const r2 = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'];
+      const r3 = ['z', 'x', 'c', 'v', 'b', 'n', 'm'];
+
+      const num1 = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+      const num2 = ['-', '/', ':', ';', '(', ')', '$', '&', '@'];
+      const num3 = ['.', ',', '?', '!', "'", '"', '+'];
+
+      const row1El = $('kb-row-1');
+      const row2El = $('kb-row-2');
+      const row3El = $('kb-row-3');
+
+      row1El.innerHTML = '';
+      row2El.innerHTML = '';
+      row3El.innerHTML = '';
+
+      const isDark = state.theme === 'dark';
+      const charKeyBg = isDark ? 'bg-[#3A3A3F] text-white' : 'bg-white text-[#1C1917]';
+      const fnKeyBg = isDark ? 'bg-[#2B2B30] text-white' : 'bg-white/80 text-[#1C1917]';
+
+      document.querySelectorAll('.kb-fn-key').forEach((fnBtn) => {
+        fnBtn.className = `ios-key kb-fn-key ${fnBtn.id === 'kb-123' ? 'w-11 text-[14px] font-medium' : 'w-10'} h-10 rounded-[7px] ${fnKeyBg} flex items-center justify-center shadow-sm`;
+      });
+
+      $('kb-space').className = `ios-key kb-char-key flex-1 h-10 rounded-[7px] ${charKeyBg} text-[13px] font-medium flex items-end justify-end pr-2.5 pb-1 shadow-sm`;
+      $('kb-return').className = `hold-target ios-key kb-char-key w-20 h-10 rounded-[7px] ${charKeyBg} flex items-center justify-center shadow-sm`;
+
+      const set1 = state.numericMode ? num1 : r1;
+      const set2 = state.numericMode ? num2 : r2;
+      const set3 = state.numericMode ? num3 : r3;
+
+      const makeKeyBtn = (char) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const displayChar = (!state.numericMode && state.shiftActive) ? char.toUpperCase() : char;
+        btn.className = `ios-key h-10 rounded-[7px] ${charKeyBg} text-[18px] font-normal flex items-center justify-center shadow-sm`;
+        btn.textContent = displayChar;
+        btn.addEventListener('click', () => {
+          const inp = $('chat-text-input');
+          inp.value += displayChar;
+          updateSendMicToggle();
+          if (state.shiftActive && !state.numericMode) {
+            state.shiftActive = false;
+            buildIosKeyboard();
+          }
+        });
+        return btn;
+      };
+
+      set1.forEach((c) => row1El.appendChild(makeKeyBtn(c)));
+      set2.forEach((c) => {
+        const b = makeKeyBtn(c);
+        b.classList.add('flex-1');
+        row2El.appendChild(b);
+      });
+      set3.forEach((c) => row3El.appendChild(makeKeyBtn(c)));
+    }
+
+    function setKeyboardOpen(open) {
+      state.keyboardVisible = open;
+      $('ios-keyboard').classList.toggle('hidden', !open);
+      $('kb-chevron-icon').style.transform = open ? 'rotate(90deg)' : 'rotate(0deg)';
+      if (open) {
+        buildIosKeyboard();
+        scrollRoomToBottom();
+      }
+    }
+
+    // =======================================================================
+    // 12. EVENT WIRING & INITIALIZATION
+    // =======================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      renderChatsList();
+      renderNavActiveState();
+    }
+
+    function bindPhotoUpload(btnEl) {
+      btnEl.addEventListener('click', () => {
+        const inp = $('chat-photo-input');
+        inp.onchange = (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            const compressed = await compressImageDataUrl(ev.target.result, 720, 0.82);
+            const chat = getActiveChat();
+            chat.messages.push({
+              id: 'ph-' + Date.now(),
+              type: 'photo',
+              sender: 'me',
+              imageUrl: compressed,
+              time: state.statusBar.time,
+              status: 'Read',
+              starred: false
+            });
+            chat.preview = 'Sent a photo';
+            chat.lastTime = state.statusBar.time;
+            $('attachment-drawer').classList.add('hidden');
+            renderMessages();
+            renderChatsList();
+            scrollRoomToBottom();
+            persistState();
+          };
+          reader.readAsDataURL(file);
+        };
+        inp.click();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Load permanent IndexedDB / localStorage workspace before first paint
+      const loadedData = await PermanentStorage.load();
+      if (loadedData) {
+        applyParsedPayload(loadedData);
+      } else {
+        await saveStateImmediate();
+      }
+
+      syncStatusBarUI();
+      buildIosKeyboard();
+      applyTheme();
+      renderChatsList();
+
+      // Status bar edit
+      $('status-bar').addEventListener('click', openStatusBarModal);
+      $('btn-calendar-shortcut').addEventListener('click', openStatusBarModal);
+
+      // Chats header theme dropdown & quick actions
+      $('btn-chats-theme-dropdown').addEventListener('click', openOptionsModal);
+      $('btn-new-chat').addEventListener('click', () => openCreateChatModal(false));
+      $('btn-album-shortcut').addEventListener('click', () => openCreateChatModal(true));
+      $('btn-select-mode').addEventListener('click', () => {
+        openChatRoom(state.activeChatId);
+        openStarredMessagesModal();
+      });
+
+      // Bottom navigation tabs
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Chat Room header controls
+      $('btn-back-to-chats').addEventListener('click', () => {
+        setKeyboardOpen(false);
+        $('group-sender-popover').classList.add('hidden');
+        showScreen('chats-list');
+        renderChatsList();
+      });
+      $('btn-edit-partner-header').addEventListener('click', () => openEditChatProfileModal(state.activeChatId));
+      $('btn-room-search').addEventListener('click', openStarredMessagesModal);
+      $('btn-clear-starred-filter').addEventListener('click', () => {
+        state.starredOnlyFilter = false;
+        $('starred-filter-bar').classList.add('hidden');
+        renderMessages();
+      });
+      $('btn-room-call').addEventListener('click', () => openCallScreen('incoming'));
+      $('btn-room-date').addEventListener('click', openDateDividerModal);
+      $('btn-room-menu').addEventListener('click', openOptionsModal);
+
+      // Group popover close
+      $('btn-close-group-popover').addEventListener('click', () => {
+        $('group-sender-popover').classList.add('hidden');
+      });
+
+      // Reply cancel
+      $('btn-cancel-reply').addEventListener('click', () => {
+        state.replyingToMsgId = null;
+        $('reply-preview-bar').classList.add('hidden');
+      });
+
+      // Native typing + optional iOS keyboard toggle (zero focus interference)
+      const chatInput = $('chat-text-input');
+      chatInput.addEventListener('input', updateSendMicToggle);
+      chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          sendTextMessage('me');
+        }
+      });
+
+      $('btn-toggle-keyboard').addEventListener('click', () => {
+        setKeyboardOpen(!state.keyboardVisible);
+      });
+
+      // Pure Send Button: Tap = Me, Press & Hold (~420ms) = Partner or Group Member Picker
+      bindTapOrHold(
+        $('btn-send-message'),
+        () => sendTextMessage('me'),
+        () => handleIncomingSendTrigger(),
+        420
+      );
+
+      // Mic VN button: Tap = Me, Press & Hold = Partner or Group Member Picker
+      bindTapOrHold(
+        $('btn-mic-vn'),
+        () => openVnDurationModal('me'),
+        () => {
+          const chat = getActiveChat();
+          if (chat.isGroup && chat.members.length > 0) {
+            openGroupMemberQuickPicker((memId) => openVnDurationModal('partner', memId));
+          } else {
+            openVnDurationModal('partner');
+          }
+        },
+        420
+      );
+
+      // Attachment drawer & Sticker drawer
+      $('btn-plus-attach').addEventListener('click', () => {
+        $('sticker-drawer').classList.add('hidden');
+        $('attachment-drawer').classList.toggle('hidden');
+      });
+
+      $('btn-sticker-face').addEventListener('click', () => {
+        $('attachment-drawer').classList.add('hidden');
+        renderStickerDrawer();
+        $('sticker-drawer').classList.toggle('hidden');
+      });
+
+      $('btn-gallery-sticker').addEventListener('click', () => {
+        $('attachment-drawer').classList.add('hidden');
+        renderStickerDrawer();
+        $('sticker-drawer').classList.toggle('hidden');
+      });
+
+      bindPhotoUpload($('btn-cam-photo'));
+      bindPhotoUpload($('att-photo'));
+
+      bindTapOrHold(
+        $('att-location'),
+        () => openLocationModal('me'),
+        () => {
+          const chat = getActiveChat();
+          if (chat.isGroup && chat.members.length > 0) {
+            openGroupMemberQuickPicker((memId) => openLocationModal('partner', memId));
+          } else {
+            openLocationModal('partner');
+          }
+        },
+        420
+      );
+
+      bindTapOrHold(
+        $('att-unsent'),
+        () => triggerUnsentNotification('me'),
+        () => {
+          const chat = getActiveChat();
+          if (chat.isGroup && chat.members.length > 0) {
+            openGroupMemberQuickPicker((memId) => triggerUnsentNotification('partner', memId));
+          } else {
+            triggerUnsentNotification('partner');
+          }
+        },
+        420
+      );
+
+      $('att-date').addEventListener('click', openDateDividerModal);
+      $('btn-add-custom-sticker').addEventListener('click', openAddCustomStickerModal);
+
+      // Predictive words on iOS keyboard
+      document.querySelectorAll('.pred-word').forEach((pw) => {
+        pw.addEventListener('click', () => {
+          const cur = chatInput.value;
+          const spacer = cur && !cur.endsWith(' ') ? ' ' : '';
+          chatInput.value = cur + spacer + pw.textContent + ' ';
+          updateSendMicToggle();
+        });
+      });
+
+      // Keyboard special keys
+      $('kb-shift').addEventListener('click', () => {
+        state.shiftActive = !state.shiftActive;
+        buildIosKeyboard();
+      });
+      $('kb-123').addEventListener('click', (e) => {
+        state.numericMode = !state.numericMode;
+        e.currentTarget.textContent = state.numericMode ? 'ABC' : '123';
+        buildIosKeyboard();
+      });
+      $('kb-backspace').addEventListener('click', () => {
+        chatInput.value = chatInput.value.slice(0, -1);
+        updateSendMicToggle();
+      });
+      $('kb-space').addEventListener('click', () => {
+        chatInput.value += ' ';
+        updateSendMicToggle();
+      });
+      bindTapOrHold(
+        $('kb-return'),
+        () => sendTextMessage('me'),
+        () => handleIncomingSendTrigger(),
+        420
+      );
+      $('kb-emoji').addEventListener('click', () => {
+        renderStickerDrawer();
+        $('sticker-drawer').classList.toggle('hidden');
+      });
+      $('kb-globe').addEventListener('click', () => {
+        setKeyboardOpen(false);
+      });
+      $('kb-mic').addEventListener('click', () => openVnDurationModal('me'));
+
+      // Fake Call Screen actions
+      $('call-btn-incoming').addEventListener('click', () => openCallScreen('incoming'));
+      $('call-btn-answer').addEventListener('click', () => openCallScreen('active'));
+      $('call-accept-btn').addEventListener('click', () => openCallScreen('active'));
+
+      $('call-timer-btn').addEventListener('click', () => {
+        openModal('Set Custom Call Duration', `
+          <div>
+            <label class="block text-xs font-semibold mb-1 opacity-75">Duration (mm:ss or minutes)</label>
+            <input id="custom-call-dur" type="text" value="${escapeHtml(formatCallSeconds(callSecondsElapsed))}" placeholder="e.g. 03:45 or 5" class="w-full px-3 py-2 rounded-xl border border-current/20 bg-transparent" />
+          </div>
+          <button id="apply-call-dur-btn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 text-white font-semibold">Apply Duration</button>
+        `);
+        $('apply-call-dur-btn').addEventListener('click', () => {
+          const val = ($('custom-call-dur').value || '01:00').trim();
+          let totalSec = 60;
+          if (/^\d+$/.test(val)) {
+            totalSec = Math.max(1, parseInt(val, 10) * 60);
+          } else if (/^\d{1,3}:\d{1,2}$/.test(val)) {
+            const [mm, ss] = val.split(':').map((n) => parseInt(n, 10));
+            totalSec = Math.max(0, (mm * 60) + ss);
+          }
+          callSecondsElapsed = totalSec;
+          callMode = 'active';
+          $('call-mode-label').textContent = 'Connected';
+          $('call-ring-anim').classList.add('hidden');
+          startCallTicker();
+          closeModal();
+        });
+      });
+
+      $('call-btn-missed').addEventListener('click', () => {
+        stopCallTicker();
+        logCallToChatAndHistory('missed', '');
+        showScreen('chat-room');
+        renderMessages();
+        scrollRoomToBottom();
+      });
+
+      $('call-decline-btn').addEventListener('click', () => {
+        const wasActive = callMode === 'active' || callSecondsElapsed > 0;
+        const finalDur = wasActive ? formatCallSeconds(callSecondsElapsed || 1) : '';
+        stopCallTicker();
+        if (wasActive) {
+          logCallToChatAndHistory('answered', finalDur);
+        }
+        callSecondsElapsed = 0;
+        showScreen('chat-room');
+        renderMessages();
+        scrollRoomToBottom();
+      });
+
+      // Modal close
+      $('modal-close-btn').addEventListener('click', closeModal);
+      $('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target === $('modal-backdrop')) closeModal();
+      });
+
+      // Flush state immediately on pagehide / visibilitychange
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') saveStateImmediate();
+      });
+      window.addEventListener('pagehide', saveStateImmediate);
+    });
+  </script>
+</body>
+</html>
